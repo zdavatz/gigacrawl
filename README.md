@@ -4,7 +4,8 @@ Compare data centers worldwide.
 
 This repository contains Rust generators that render a comparison of major AI /
 cloud data-center operators' **power capacity (GW)** — operational vs. planned —
-alongside **FY2025 capital expenditure** figures pulled from SEC 10-K filings.
+alongside **capital expenditure** figures pulled from SEC filings — FY2025 10-Ks
+plus the latest filings (Q3-2026 10-Qs; Microsoft's and Oracle's FY2026 10-Ks).
 
 ## Outputs
 
@@ -12,9 +13,11 @@ alongside **FY2025 capital expenditure** figures pulled from SEC 10-K filings.
   styled table (title, header band, alternating rows, wrapped cells).
 - [`pdf/datacenter_sources.pdf`](pdf/datacenter_sources.pdf) — **5 pages**, A4
   landscape: (1) the same table, where each row's **Capex** cell carries a
-  clickable source link (public → FY2025 **10-K on sec.gov**, or **20-F** for
-  Nebius; private → primary announcement); (2) a **SEC financials** page (capex
-  FY23–25, PP&E, operating cash flow, capex÷OCF, leases-not-yet-commenced); (3) a
+  clickable source link (public → annual **10-K on sec.gov** (**20-F** for
+  Nebius) plus the latest **10-Q** (**6-K** for Nebius); private → primary
+  announcement); (2) a **SEC financials** page (capex FY24, FY25 and latest
+  FY26 / 9M-2026, 2026 guidance, PP&E, operating cash flow, capex÷OCF,
+  leases-not-yet-commenced — incl. SpaceX, which reports xAI as its "SI" segment); (3) a
   **PP&E composition** page splitting audited PP&E into compute/servers vs. real
   estate vs. construction-in-progress vs. finance-lease ROU, each row linked to
   its filing;
@@ -222,13 +225,17 @@ Notes on X posting:
 
 ## Data sources & caveats
 
-- **Capex / PP&E** come from each company's latest annual **10-K** (via SEC
-  EDGAR, `data.sec.gov`). Microsoft's fiscal year ends in June; the others in
-  December. Alphabet and Meta report PP&E including finance-lease right-of-use
+- **Capex / PP&E** come from SEC EDGAR (`data.sec.gov` XBRL + filing text):
+  FY2025 10-Ks and the latest filings as of Dec 2026 — Q3-2026 10-Qs, Nebius's
+  Q3 6-K, SpaceX's Q3 10-Q / IPO prospectus, and Microsoft's (FY ends June) and
+  Oracle's (FY ends May) FY2026 10-Ks. Alphabet and Meta report PP&E including finance-lease right-of-use
   assets.
 - **Gigawatt capacity figures and site locations** are press/analyst-sourced —
-  SEC filings do **not** disclose data-center capacity in gigawatts.
-- Figures are estimates as of mid-2026 and will change.
+  SEC filings mostly do **not** disclose data-center capacity in gigawatts. The
+  exceptions: SpaceX's 10-Q KPI "nameplate compute" (xAI, 1.7 GW at 30 Sep
+  2026), CoreWeave's and Nebius's annual reports, and power figures in
+  CoreWeave's / Oracle's 8-K earnings releases.
+- SEC figures are as of Dec 2026; press GW estimates date from mid-2026.
 
 ## License
 

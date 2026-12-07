@@ -7,8 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **gigacrawl** — Compare data centers worldwide.
 
 A Rust project that renders a comparison of major AI / cloud data-center
-operators' power capacity (GW) — operational vs. planned — with FY2025 capex
-figures sourced from SEC 10-K filings. Two outputs: a PNG chart and a linked PDF table.
+operators' power capacity (GW) — operational vs. planned — with capex figures
+sourced from SEC filings (FY2025 10-Ks + the latest 10-Q / FY2026 10-K; last
+refreshed Dec 2026 from Q3-2026 filings). Two outputs: a PNG chart and a linked PDF table.
 
 ## Commands
 
@@ -82,15 +83,19 @@ and `datacenter_pdf`, so a content change must be applied in both files. The
   rectangles (`Op::DrawPolygon` with `PaintMode::Fill` — note
   `Op::DrawRectangle` does **not** fill in 0.9), grid lines, and per-row source
   hyperlinks (`Op::LinkAnnotation` with `Actions::Uri`). Page 1: the capacity
-  table (`rows: [Row; _]`). Page 2: the SEC-financials table (`[Sec; _]`) with
-  its footnotes. Page 3: the **PP&E-composition** table (compute/servers vs.
-  real estate vs. construction-in-progress vs. finance-lease ROU, FY2025 gross
-  per filing) with its footnotes. (Pages 2+3 were one page until the footnotes
+  table (`rows: [Row; _]`). Page 2: the SEC-financials table (`[Sec; _]`, drawn via `draw_table`) with
+  its footnotes — capex FY24 / FY25 / latest (FY26 10-K for MSFT & ORCL, 9M-2026
+  10-Q otherwise), guidance, PP&E, OCF, capex÷OCF, uncommenced leases, and two
+  link columns (`annual`, `recent`). It includes **SpaceX** (xAI = its "SI"
+  segment since the Jun 2026 IPO; FY24/25 capex from the 424B4 prospectus).
+  Page-1 rows carry both the annual and the latest-filing link. Page 3: the **PP&E-composition** table (compute/servers vs.
+  real estate vs. construction-in-progress vs. finance-lease ROU, gross per
+  filing: FY2025, FY2026 for MSFT & ORCL, 30 Sep 2026 10-Q for SpaceX) with its footnotes. (Pages 2+3 were one page until the footnotes
   were word-wrapped — wrapped, they no longer fit together, so the SEC table and
   the composition table each got their own page.) Note **Nebius** (NBIS) is a
   foreign private issuer: it files Form **20-F** (US GAAP), not a 10-K, so its
-  source links read "20-F ↗" — the `Sec` struct carries a `form` field for the
-  SEC table, and the PP&E-composition label switches on `co.starts_with("Nebius")`.
+  source links read "20-F ↗" (and "6-K ↗" for its quarterly) — link labels are
+  explicit `(label, url)` tuples in the `Sec` struct and the PP&E-composition rows.
   Page 4: **private operators** (xAI/OpenAI/Anthropic) GPU-vs-plant *estimates*
   — press/analyst, not SEC, with the **SEC exceptions** footnoted: xAI's compute is
   sold via SpaceX, whose IPO Free Writing Prospectus (`SPACEX_FWP`, Rule 433, File
@@ -122,10 +127,9 @@ and `datacenter_pdf`, so a content change must be applied in both files. The
 - `src/bin/spacex_exposure.rs` (`spacex_exposure`) — renders a **1-page** A4
   PDF (`pdf/spacex_exposure.pdf`) of publicly-accessible funds that hold SpaceX
   equity, each row linking to the SEC filing (N-PORT / N-CSR) that discloses the
-  stake. It copies the same `Pdf` helper struct as `datacenter_pdf` (note: its
-  link-underline width is multiplied by `WRAP_FUDGE` so the underline spans the
-  full rendered label — `ab_glyph` under-measures poppler ~12%; the original
-  `datacenter_pdf` does **not** do this, fine for its short labels). A `Holder`
+  stake. It copies the same `Pdf` helper struct as `datacenter_pdf` (both binaries
+  multiply the link-underline / click-box width by `WRAP_FUDGE` so it spans the
+  full rendered label — `ab_glyph` under-measures poppler ~12%). A `Holder`
   struct drives the table; columns are **SpaceX now (USD)** (sum of all SpaceX
   lines in the filing — common share classes + preferred series + SPVs) and
   **Value at est. IPO** (that mark × an illustrative 1.2×–1.6×, i.e. a $1.5–2T
