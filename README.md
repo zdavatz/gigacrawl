@@ -169,7 +169,7 @@ variants:
 cargo run --release --bin datacenter_chart -- --post-pdf        # LinkedIn + X
 cargo run --release --bin datacenter_chart -- --post-pdf-li     # LinkedIn only
 cargo run --release --bin datacenter_chart -- --post-pdf-x      # X only (multi-image)
-cargo run --release --bin datacenter_chart -- --post-pdf-thread # X reply-chain thread
+cargo run --release --bin datacenter_chart -- --post-pdf-thread # X reply-chain thread (pages 1–5)
 ```
 
 ### Post the PDF itself to LinkedIn (native document)
@@ -218,8 +218,7 @@ into `~/.local/protoc` and build with `PROTOC=~/.local/protoc/bin/protoc`.
 ### Post a single PNG to X
 
 `--post-png <path> <caption>` posts one PNG as a plain standalone tweet —
-general-purpose, and the only tweet form that reliably clears X pay-per-use
-(see below).
+general-purpose, and the most reliable tweet form on X pay-per-use (see below).
 
 ```sh
 cargo run --release --bin datacenter_chart -- --post-png png/pdf_page-2.png "caption text"
@@ -239,6 +238,9 @@ Notes on X posting:
   rate-limit** returned as `403` rather than `429`. `--post-pdf` therefore treats
   X as best-effort and still succeeds if LinkedIn posts; for X, plain
   single-image `--post-png`/`--post-twitter` (spaced out) is the reliable path.
+  **Update (10 Dec 2026):** reply threads work again — all six PDF pages were
+  posted as a 6-tweet thread (one image per tweet, ~20 s apart) with no `403`.
+  Multi-image posts were not re-tested; X caps them at 4 images anyway.
 - X accepts only **images/video** — not PDFs. The PDF lives in the repo and is
   referenced by link in the post text.
 

@@ -56,6 +56,15 @@ outright on this tier; (b) even plain single-image creates succeed only a few
 times per short window before further ones `403` — a write **rate-limit**
 returned as `403`, not `429`. Reliable X path = spaced-out single-image posts
 (`--post-png` / `--post-twitter`). Not a creds/code problem.
+**Update 10 Dec 2026:** reply tweets work again — a 6-tweet reply-chain thread
+(one image per tweet, ~20 s apart) of all six PDF pages posted without any
+`403`; multi-image posts were not re-tested. Keep threads spaced out. Note
+`--post-pdf` / `--post-pdf-thread` still rasterize pages 1–5 only (page list
+hard-coded in `main.rs`), so the page-6 map was threaded by hand.
+On macOS the binaries don't build (Linux font paths; presage's `sqlx` fails),
+but gigacrawl's own `linkedin_*.json` / `twitter_credentials.json` now also
+exist in the macOS checkout (gitignored), so posting there was done with
+small scripts making the same API calls as `src/linkedin.rs` / `src/twitter.rs`.
 
 `--post-pdf-doc` is the only way to get the *actual PDF* onto a network:
 LinkedIn renders it as a swipeable, downloadable carousel, but its in-feed
