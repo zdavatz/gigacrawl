@@ -210,18 +210,19 @@ fn main() {
         }
         let pdf_url = "github.com/zdavatz/gigacrawl/blob/main/pdf/datacenter_sources.pdf";
         let caption = format!(
-            "The AI data-center buildout, in one document — capacity, SEC financials, and the private players. Swipe through all five pages:\n\n\
-            Updated Dec 2026 with the latest SEC filings: 9M-2026 capex Amazon $175.7B, Alphabet $132.0B, Meta $83.1B; Microsoft FY26 $116.0B, Oracle FY26 $55.7B. Signed-but-not-commenced data-center leases roughly tripled in nine months (Microsoft $364.6B, Meta $355.7B, Oracle $288B). And xAI is now SEC-reported as SpaceX's \"SI\" segment: 1.7 GW nameplate compute at 30 Sep 2026, $40.0B SI capex in 9M-26.\n\n\
-            Background: SpaceX's IPO FWP (5 Jun 2026) disclosed the Google cloud deal ($920M/month for ~110,000 Nvidia GPUs, Oct 2026–Jun 2029, ~$30B over the term). And its EU retail prospectus (FWP, 8 Jun 2026, BaFin-approved, also passported to Swiss retail) now quantifies the hardware: Colossus I+II ≈1.0 GW of compute power — first cluster of 100k H100 (~130 MW) online in 122 days, first 110k GB200 (~210 MW) in 91 days, ≥220k GB300 and >400 MW more coming. The first GW capacity figure for xAI in an SEC-filed document — until now, every GW number for the private operators was press/analyst estimate. Linked on pages 1, 4 and 5.\n\n\
-            1/ Power capacity (GW), operational vs. planned, with FY2025 capex & est. $/GW — Amazon, Microsoft, Google, Meta, Oracle, xAI, OpenAI, Anthropic.\n\
-            2/ The SEC financials: FY24–25 capex plus the latest filings (Q3-2026 10-Qs; Microsoft & Oracle FY2026 10-Ks), PP&E, operating cash flow, capex÷OCF, 2026 guidance and \"leases not yet commenced\" — now incl. SpaceX (xAI).\n\
-            3/ Where the capital actually sits — compute/servers vs. real estate vs. construction-in-progress, straight from each property & equipment note.\n\
-            4/ The AI labs (xAI, OpenAI, Anthropic): press/analyst estimates of GPUs/silicon vs. construction/power/land — plus the SpaceX FWP exception above.\n\
-            5/ Off-grid vs on-grid: what the SEC filings actually disclose about how the data centers are powered. Capacity is now SEC-quantified by three (CoreWeave ~1.7 GW, Nebius, xAI 1.7 GW via SpaceX's 10-Q) — but still not one filer states a grid split, and the ~56 GW behind-the-meter gas build-out remains invisible to the filings.\n\n\
-            Every figure links to its SEC filing — download the PDF (here, or on GitHub) to click through: {pdf_url}\n\
-            #AI #DataCenters #CapEx #SEC"
+            "The AI data-center buildout, in one document — capacity, SEC financials, the AI labs, and now: where the world's AI compute actually goes. Swipe through all six pages:\n\n\
+            NEW — Anthropic is public (Nasdaq: ANT, IPO Nov 2026), so its numbers are now SEC-filed (S-1 / 424B4): capex only $0.93B in 9M-2026 (14% of its $6.6B operating cash flow) — but $451.2B of compute & infrastructure leases not yet commenced, up from $50.2B a year earlier, and $900.9B of total committed spend. Anthropic rents rather than builds.\n\n\
+            NEW — a world map of AI compute (Epoch AI customs data, Jan 2022 – Jun 2026): the US received 70.2% (19.35M H100-equivalents from ~16M chips) — about 7× China (10.1%) and 13× the EU (5.2%). Then Malaysia 3.5%, India 1.65%, Japan 1.57%, Australia 1.45%, UK 1.25%; Switzerland 0.13%. Compared with NVIDIA's SEC filings: NVIDIA reports revenue only as US / Taiwan / China / Other and never names Europe or any EU country. Taiwan makes the chips (TSMC) and builds the servers (~20–24% of NVIDIA revenue), but ~76% of that goes on to the US and Europe.\n\n\
+            1/ Power capacity (GW), operational vs. planned, with capex & est. $/GW — Amazon, Microsoft, Google, Meta, Oracle, CoreWeave, xAI, Nebius, OpenAI, Anthropic.\n\
+            2/ The SEC financials: FY24–25 capex plus the latest filings, PP&E, operating cash flow, capex÷OCF and \"leases not yet commenced\" — incl. SpaceX (xAI) and Anthropic.\n\
+            3/ Where the capital sits — compute/servers vs. real estate vs. construction-in-progress, from each property & equipment note.\n\
+            4/ The AI labs (xAI, OpenAI, Anthropic): GPUs/silicon vs. construction, power & land.\n\
+            5/ Off-grid vs on-grid: what the filings disclose about how the data centers are powered (hardly anything).\n\
+            6/ The world map of AI compute, vs. NVIDIA's 10-K/10-Q geography.\n\n\
+            Every SEC figure links to its filing — download the PDF (here, or on GitHub) to click through: {pdf_url}\n\
+            #AI #DataCenters #CapEx #SEC #Anthropic #Nvidia"
         );
-        let title = "AI Data-Center Capacity & SEC Financials";
+        let title = "AI Data-Center Capacity, SEC Financials & Global AI Compute";
         match linkedin::publish_document(pdf_path, &caption, title) {
             Ok(u) => println!("Posted PDF document to LinkedIn: {u}"),
             Err(e) => {

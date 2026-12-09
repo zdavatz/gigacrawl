@@ -155,9 +155,10 @@ to **both** LinkedIn and X with an SEC-specific caption:
 cargo run --release --bin datacenter_chart -- --post-sec   # needs pdftoppm + the PDF
 ```
 
-### Post all five PDF pages
+### Post PDF pages 1–5 as images
 
-`--post-pdf` rasterizes **all five** PDF pages (`pdftoppm -r 200` →
+`--post-pdf` rasterizes **PDF pages 1–5** (page 6, the world map, is not yet
+included) (`pdftoppm -r 200` →
 `png/pdf_page-{1,2,3,4,5}.png`) and publishes them as a **single multi-image post**
 to **LinkedIn** (`multiImage`, all 5) and, best-effort, to **X** (first 4 — X caps
 multi-image posts at 4 images). The
@@ -175,7 +176,9 @@ cargo run --release --bin datacenter_chart -- --post-pdf-thread # X reply-chain 
 
 `--post-pdf-doc` uploads `pdf/datacenter_sources.pdf` to LinkedIn as a **native
 document post** (Documents API → `content.media`), which renders in-feed as a
-swipeable, downloadable carousel rather than flat images:
+swipeable, downloadable carousel rather than flat images. The caption (in
+`main.rs`) summarizes all six pages and leads with the Dec 2026 additions —
+Anthropic's IPO-prospectus figures and the page-6 world map of AI compute:
 
 ```sh
 cargo run --release --bin datacenter_chart -- --post-pdf-doc    # LinkedIn only

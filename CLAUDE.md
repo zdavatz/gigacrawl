@@ -26,11 +26,11 @@ cargo run --release --bin datacenter_chart -- --post-linkedin  # render PNG, the
 # X/Twitter (datacenter_chart only):
 cargo run --release --bin datacenter_chart -- --post-twitter   # alias --post-x; flags compose with --post-linkedin
 cargo run --release --bin datacenter_chart -- --post-sec       # render PDF page 2 -> png/sec_financials.png, post to both
-cargo run --release --bin datacenter_chart -- --post-pdf       # rasterize all 5 PDF pages -> png/pdf_page-{1,2,3,4,5}.png, post as ONE multi-image post to LinkedIn (all 5) + X (first 4)
+cargo run --release --bin datacenter_chart -- --post-pdf       # rasterize PDF pages 1–5 (not page 6) -> png/pdf_page-{1,2,3,4,5}.png, post as ONE multi-image post to LinkedIn (all 5) + X (first 4)
 cargo run --release --bin datacenter_chart -- --post-pdf-li    # same, LinkedIn only
 cargo run --release --bin datacenter_chart -- --post-pdf-x     # same, X only (multi-image)
 cargo run --release --bin datacenter_chart -- --post-pdf-thread # post the 5 pages to X as a reply-chain thread
-cargo run --release --bin datacenter_chart -- --post-pdf-doc   # post pdf/datacenter_sources.pdf to LinkedIn as a NATIVE document (Documents API)
+cargo run --release --bin datacenter_chart -- --post-pdf-doc   # post pdf/datacenter_sources.pdf (all 6 pages) to LinkedIn as a NATIVE document (Documents API); caption leads with Anthropic IPO + world map
 cargo run --release --bin datacenter_chart -- --post-spacex-doc # post pdf/spacex_exposure.pdf to LinkedIn as a NATIVE document (German caption)
 cargo run --release --bin datacenter_chart -- --post-png <path> <caption>  # post one PNG as a plain standalone tweet
 cargo run --release --bin datacenter_chart -- --delete-tweet <id>
