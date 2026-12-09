@@ -78,7 +78,7 @@ and `datacenter_pdf`, so a content change must be applied in both files. The
   `ab_glyph` crates. Hand-rolled table layout: a `rows: Vec<[Cell; NCOL]>`
   drives fixed-width columns; `wrap_text` reflows cell text; row heights derive
   from the tallest wrapped cell; glyphs are rasterized with alpha blending.
-- `src/bin/datacenter_pdf.rs` (`datacenter_pdf`) — renders the **5-page** PDF
+- `src/bin/datacenter_pdf.rs` (`datacenter_pdf`) — renders the **6-page** PDF
   with `printpdf` 0.9 (an `Op`-based document model). Filled header/row
   rectangles (`Op::DrawPolygon` with `PaintMode::Fill` — note
   `Op::DrawRectangle` does **not** fill in 0.9), grid lines, and per-row source
@@ -124,6 +124,19 @@ and `datacenter_pdf`, so a content change must be applied in both files. The
   flow down the page); plain `Pdf::line` does NOT wrap and overflows the right
   edge — only use it for short single-line titles.** `--post-sec` still
   rasterizes **page 2** only (still the SEC-financials table).
+  Page 6: a **world map of AI-compute share** (choropleth drawn with `Pdf::poly`
+  from `src/world_110m.rs` — Natural Earth 1:110m borders, generated, pulled in
+  via `include!`; NOT a module, so it is not auto-built as a bin). Data =
+  Epoch AI's customs-based AI Chip Imports CSV (`COMPUTE_SHARE` / `COMPUTE_TOP`,
+  cumulative H100e 2022 Q1–2026 Q2; the EU is one customs territory, so all 27
+  member states share one colour; Taiwan is not captured), compared against
+  NVIDIA's 10-K/10-Q revenue by customer-HQ location (US/Taiwan/China/Other —
+  NVIDIA never breaks out Europe). The ranked top-24 list (`COMPUTE_TOP`:
+  name, share, H100-equivalents, chip units) runs 3 columns × 8 rows; the page
+  is full to the bottom margin — shrink `map_w` before adding text. Taiwan is
+  labelled with the SEC-derived upper bound (≤~5% of NVIDIA revenue could stay
+  there), not "n/a". Anthropic (ANT, IPO Nov 2026) is now an SEC
+  filer: its figures come from the S-1 / 424B4 prospectus (`ANT_S1`, `ANT_424`).
 - `src/bin/spacex_exposure.rs` (`spacex_exposure`) — renders a **1-page** A4
   PDF (`pdf/spacex_exposure.pdf`) of publicly-accessible funds that hold SpaceX
   equity, each row linking to the SEC filing (N-PORT / N-CSR) that discloses the

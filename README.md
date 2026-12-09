@@ -11,20 +11,23 @@ plus the latest filings (Q3-2026 10-Qs; Microsoft's and Oracle's FY2026 10-Ks).
 
 - [`png/datacenter_capacity.png`](png/datacenter_capacity.png) — the chart as a
   styled table (title, header band, alternating rows, wrapped cells).
-- [`pdf/datacenter_sources.pdf`](pdf/datacenter_sources.pdf) — **5 pages**, A4
+- [`pdf/datacenter_sources.pdf`](pdf/datacenter_sources.pdf) — **6 pages**, A4
   landscape: (1) the same table, where each row's **Capex** cell carries a
   clickable source link (public → annual **10-K on sec.gov** (**20-F** for
-  Nebius) plus the latest **10-Q** (**6-K** for Nebius); private → primary
-  announcement); (2) a **SEC financials** page (capex FY24, FY25 and latest
+  Nebius) plus the latest **10-Q** (**6-K** for Nebius); **Anthropic** — public
+  since its Nov 2026 IPO (Nasdaq: ANT) — links its **S-1** and **424B4**
+  prospectus; private → primary announcement); (2) a **SEC financials** page (capex FY24, FY25 and latest
   FY26 / 9M-2026, 2026 guidance, PP&E, operating cash flow, capex÷OCF,
-  leases-not-yet-commenced — incl. SpaceX, which reports xAI as its "SI" segment); (3) a
+  leases-not-yet-commenced — incl. SpaceX, which reports xAI as its "SI" segment,
+  and Anthropic: capex only $0.93B in 9M-2026 (14% of OCF) but **$451.2B of
+  compute/infrastructure leases not yet commenced** — it rents rather than builds); (3) a
   **PP&E composition** page splitting audited PP&E into compute/servers vs. real
   estate vs. construction-in-progress vs. finance-lease ROU, each row linked to
   its filing;
-  (4) a **private operators** page with press/analyst estimates of the
-  GPU/silicon vs. construction/power/land split for xAI, OpenAI and Anthropic
-  (clearly separated from the SEC pages, as none of the three file with the SEC —
-  the exception being xAI's compute, sold via SpaceX, whose IPO Free Writing
+  (4) an **AI labs** page with press/analyst estimates of the
+  GPU/silicon vs. construction/power/land split for xAI and OpenAI (neither files
+  its own SEC reports), plus Anthropic's now SEC-filed owned slice (424B4) —
+  the exception for xAI being its compute, sold via SpaceX, whose IPO Free Writing
   Prospectuses disclose a Google compute deal at **$920M/mo for ~110k GPUs**,
   Oct 2026–Jun 2029 (FWP, 5 Jun 2026), and — via the BaFin-approved EU retail
   prospectus (FWP, 8 Jun 2026) — **Colossus I+II ≈1.0 GW of compute power**, the
@@ -34,7 +37,20 @@ plus the latest filings (Q3-2026 10-Qs; Microsoft's and Oracle's FY2026 10-Ks).
   **no filer** states grid vs. self-generation at the campus level (capacity
   itself is SEC-quantified only by CoreWeave, Nebius and now xAI-via-SpaceX), and
   the ~56 GW behind-the-meter (mostly gas) build-out is **invisible to SEC
-  filings** (press/satellite-sourced, e.g. Cleanview).
+  filings** (press/satellite-sourced, e.g. Cleanview);
+  (6) a **world map of AI-compute distribution** — a choropleth of each
+  country's share of the AI-chip compute that arrived Jan 2022 – Jun 2026
+  ([Epoch AI](https://epoch.ai/data/ai-chip-imports) customs-based AI Chip
+  Imports data, CC BY 4.0): US 70.2% (~7× China's 10.1%), EU-27 5.2%, Malaysia
+  3.5%, India, Japan, Australia, UK … with a ranked top-24 list giving share,
+  **H100-equivalents** and **physical chip count** (US: 19.35M H100-eq. from
+  15.95M chips). The EU is one customs territory, so its member states share one
+  colour. It is compared with **NVIDIA's 10-K/10-Q** revenue by customer-HQ
+  location (US / Taiwan / China / Other — NVIDIA never breaks out Europe or any
+  EU country), and a Taiwan footnote: Taiwan makes the chips (TSMC) and builds
+  the servers (ODMs, ~20–24% of NVIDIA revenue, ~76% of which goes on to US /
+  Europe end customers), so at most ~5% of NVIDIA revenue could stay there.
+  Borders: Natural Earth 1:110m (public domain).
 - `png/sec_financials.png` — page 2 rasterized for social posting (generated on
   demand by `--post-sec`).
 - [`pdf/spacex_exposure.pdf`](pdf/spacex_exposure.pdf) — a separate one-page A4
@@ -58,7 +74,7 @@ plus the latest filings (Q3-2026 10-Qs; Microsoft's and Oracle's FY2026 10-Ks).
   as a native document by `datacenter_chart --post-spacex-doc`.
 
 Covered: Amazon (AWS), Microsoft (Azure), Google (Cloud), Meta, Oracle (OCI),
-CoreWeave (CRWV), xAI, Nebius (NBIS), OpenAI, Anthropic — ordered by estimated
+CoreWeave (CRWV), xAI, Nebius (NBIS), OpenAI, Anthropic (ANT) — ordered by estimated
 operational GW. CoreWeave and Nebius are **neoclouds** (they rent Nvidia GPU
 capacity) and both file with the SEC — but CoreWeave is a domestic 10-K filer,
 while Nebius is a foreign private issuer whose audited figures come from a Form
@@ -228,13 +244,18 @@ Notes on X posting:
 - **Capex / PP&E** come from SEC EDGAR (`data.sec.gov` XBRL + filing text):
   FY2025 10-Ks and the latest filings as of Dec 2026 — Q3-2026 10-Qs, Nebius's
   Q3 6-K, SpaceX's Q3 10-Q / IPO prospectus, and Microsoft's (FY ends June) and
-  Oracle's (FY ends May) FY2026 10-Ks. Alphabet and Meta report PP&E including finance-lease right-of-use
+  Oracle's (FY ends May) FY2026 10-Ks, and Anthropic's IPO prospectus (S-1 /
+  424B4, Nov 2026). Alphabet and Meta report PP&E including finance-lease right-of-use
   assets.
 - **Gigawatt capacity figures and site locations** are press/analyst-sourced —
   SEC filings mostly do **not** disclose data-center capacity in gigawatts. The
   exceptions: SpaceX's 10-Q KPI "nameplate compute" (xAI, 1.7 GW at 30 Sep
   2026), CoreWeave's and Nebius's annual reports, and power figures in
   CoreWeave's / Oracle's 8-K earnings releases.
+- **Country compute shares** (page 6) are Epoch AI estimates from customs data
+  (arrivals, in H100-equivalents and chip units, 2022 Q1 – 2026 Q2) — not SEC
+  figures and not installed capacity; ranges are wide. Taiwan is not captured
+  (chips made and used there never cross a border).
 - SEC figures are as of Dec 2026; press GW estimates date from mid-2026.
 
 ## License

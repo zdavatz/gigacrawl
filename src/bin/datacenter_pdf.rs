@@ -142,6 +142,27 @@ impl<'a> Pdf<'a> {
         });
     }
 
+    /// Filled + outlined polygon (one or more rings, PDF coordinates).
+    fn poly(&mut self, rings: Vec<Vec<(f32, f32)>>, fill: Color, stroke: Color, thick: f32) {
+        self.ops.push(Op::SetFillColor { col: fill });
+        self.ops.push(Op::SetOutlineColor { col: stroke });
+        self.ops.push(Op::SetOutlineThickness { pt: Pt(thick) });
+        self.ops.push(Op::DrawPolygon {
+            polygon: Polygon {
+                rings: rings
+                    .into_iter()
+                    .map(|r| PolygonRing {
+                        points: r
+                            .into_iter()
+                            .map(|(x, y)| LinePoint { p: Point { x: Pt(x), y: Pt(y) }, bezier: false })
+                            .collect(),
+                    })
+                    .collect(),
+                mode: PaintMode::FillStroke,
+                winding_order: WindingOrder::NonZero,
+            },
+        });
+    }
     fn seg(&mut self, x0: f32, y0: f32, x1: f32, y1: f32, thick: f32, col: Color) {
         self.ops.push(Op::SetOutlineColor { col });
         self.ops.push(Op::SetOutlineThickness { pt: Pt(thick) });
@@ -345,7 +366,69 @@ const SPACEX_FWP: &str = "https://www.sec.gov/Archives/edgar/data/1181412/000162
 // — the first GW capacity figure for xAI in an SEC-filed document.
 const SPACEX_EU_FWP: &str = "https://www.sec.gov/Archives/edgar/data/1181412/000162828026041365/eu_interviewtranscript06.htm";
 const OPENAI: &str = "https://openai.com/index/five-new-stargate-sites/";
-const ANTHROPIC: &str = "https://www.anthropic.com/news/anthropic-invests-50-billion-in-american-ai-infrastructure";
+// Anthropic, PBC (Nasdaq: ANT) — public since the Nov 2026 IPO ($83/sh, priced 18 Nov).
+// Public S-1 (26 Oct 2026) and final prospectus (424B4, 19 Nov 2026): FY2024–25 audited
+// + 9M-2026 unaudited cash flows, PP&E note, leases note.
+const ANT_S1: &str = "https://www.sec.gov/Archives/edgar/data/0002130357/000162828026067168/anthropicpbc-sx1.htm";
+const ANT_424: &str = "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm";
+
+// World borders (Natural Earth 1:110m, public domain) — `WORLD`.
+include!("../world_110m.rs");
+
+// Epoch AI "AI Chip Imports" explorer (CC BY 4.0), data file retrieved 10 Dec 2026:
+// cumulative AI-chip compute that ARRIVED per destination, 2022 Q1 – 2026 Q2,
+// in H100-equivalents (world 27.55M H100e). Customs-based; the EU is one customs
+// territory, so it has a single figure for all 27 member states.
+// NVIDIA FY2026 10-K (FY ended 25 Jan 2026) and Q3 FY2027 10-Q (quarter ended 25 Oct 2026):
+// revenue by customer-HEADQUARTERS location — US / Taiwan / China (incl. HK) / Other only.
+const NVDA: &str = "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm";
+const NVDA_Q: &str = "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm";
+const EPOCH_IMPORTS: &str = "https://epoch.ai/data/ai-chip-imports";
+const EPOCH_CSV: &str = "https://epoch.ai/data/ai_chip_trade/ai_chip_trade_by_country.csv";
+// (ISO alpha-2 or "EU", share of world H100e in %), every destination >= 0.005%.
+const COMPUTE_SHARE: [(&str, f32); 44] = [
+    ("US", 70.247), ("CN", 10.084), ("EU", 5.208), ("MY", 3.530), ("IN", 1.651), ("JP", 1.565),
+    ("AU", 1.454), ("GB", 1.252), ("ID", 0.795), ("CA", 0.527), ("TH", 0.494), ("NO", 0.482),
+    ("KR", 0.377), ("IS", 0.358), ("AE", 0.333), ("BR", 0.274), ("SG", 0.199), ("ZA", 0.184),
+    ("IL", 0.152), ("CH", 0.135), ("NZ", 0.083), ("CL", 0.065), ("MX", 0.062), ("PH", 0.051),
+    ("SA", 0.050), ("TR", 0.048), ("QA", 0.024), ("OM", 0.023), ("KZ", 0.020), ("PY", 0.017),
+    ("CO", 0.014), ("AR", 0.013), ("ET", 0.013), ("AM", 0.012), ("UZ", 0.012), ("AO", 0.010),
+    ("DZ", 0.009), ("UA", 0.008), ("MA", 0.008), ("BD", 0.006), ("PE", 0.006), ("IQ", 0.006),
+    ("RS", 0.006), ("KE", 0.005),
+];
+// Ranked list under the map: (name, share %, H100-equivalents, chip units).
+const COMPUTE_TOP: [(&str, &str, &str, &str); 24] = [
+    ("United States", "70.2%", "19.35M", "15.95M"), ("China", "10.1%", "2.78M", "4.59M"), ("EU-27", "5.2%", "1.44M", "1.16M"),
+    ("Malaysia", "3.5%", "972k", "578k"), ("India", "1.65%", "455k", "272k"), ("Japan", "1.57%", "431k", "405k"),
+    ("Australia", "1.45%", "400k", "223k"), ("United Kingdom", "1.25%", "345k", "227k"), ("Indonesia", "0.80%", "219k", "115k"),
+    ("Canada", "0.53%", "145k", "108k"), ("Thailand", "0.49%", "136k", "101k"), ("Norway", "0.48%", "133k", "81k"),
+    ("South Korea", "0.38%", "104k", "59k"), ("Iceland", "0.36%", "99k", "62k"), ("UAE", "0.33%", "92k", "91k"),
+    ("Brazil", "0.27%", "75k", "55k"), ("Singapore", "0.20%", "55k", "77k"), ("South Africa", "0.18%", "51k", "35k"),
+    ("Israel", "0.15%", "42k", "37k"), ("Switzerland", "0.13%", "37k", "25k"), ("New Zealand", "0.08%", "23k", "16k"),
+    ("Chile", "0.07%", "18k", "18k"), ("Mexico", "0.06%", "17k", "54k"), ("Saudi Arabia", "0.05%", "14k", "7k"),
+];
+const EU27: [&str; 27] = [
+    "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV",
+    "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
+];
+
+fn compute_share(code: &str) -> Option<f32> {
+    let key = if EU27.contains(&code) { "EU" } else { code };
+    COMPUTE_SHARE.iter().find(|(c, _)| *c == key).map(|(_, v)| *v)
+}
+
+/// Sequential blue bins for the compute-share choropleth (light = less).
+fn share_color(share: Option<f32>) -> Color {
+    match share {
+        Some(v) if v >= 50.0 => rgb(8, 48, 107),
+        Some(v) if v >= 5.0 => rgb(33, 102, 172),
+        Some(v) if v >= 1.0 => rgb(67, 147, 195),
+        Some(v) if v >= 0.3 => rgb(116, 179, 216),
+        Some(v) if v >= 0.1 => rgb(166, 206, 227),
+        Some(v) if v >= 0.005 => rgb(209, 227, 240),
+        _ => rgb(233, 235, 239),
+    }
+}
 
 fn main() {
     let mut warns = Vec::new();
@@ -483,14 +566,14 @@ fn main() {
             notes: "Stargate JV with SoftBank & Oracle (+ CoreWeave). Targets ~10 GW / $500B by 2029. Amazon 10-Q: AWS commitment expanded by $100B over 8 yrs (Q1 2026).",
         },
         Row {
-            company: "Anthropic",
-            operational: "Limited owned (partner access)",
-            planned: "Multi-GW via partners (1+ GW coming 2026–2027)",
-            capex: "Private",
+            company: "Anthropic (ANT)",
+            operational: "Mostly leased / partner compute; owned servers $2.2B gross (Sep-26)",
+            planned: "Multi-GW via leases & partners — $451B of leases not yet commenced (2026–28)",
+            capex: "$0.13B FY25\n$0.93B 9M-26",
             cost_gw: "— (n/d)",
-            links: &[("source ↗", ANTHROPIC)],
+            links: &[("S-1 ↗", ANT_S1), ("424B4 ↗", ANT_424)],
             sites: "Fluidstack: Abernathy, TX (~168 MW) · Lake Mariner, NY (~360 MW). Partners: AWS Trainium2 (~500k→1M), Google TPU v7 (≤1M), Azure (Nvidia), xAI Colossus 1",
-            notes: "$50B US infrastructure plan. Amazon 10-Q: AWS commitment expanded by >$100B over 10 yrs (Q2 2026). Leases xAI compute at $1.25B/mo (SpaceX FWP).",
+            notes: "Public since Nov 2026 IPO (Nasdaq: ANT, $83/sh; ~$105B net incl. Google/Nvidia/AMD placement). 424B4: $900.9B committed spend, mostly compute. 9M-26 OCF +$6.6B. Amazon 10-Q: AWS >$100B/10 yrs. Leases xAI at $1.25B/mo (SpaceX FWP).",
         },
     ];
 
@@ -622,7 +705,7 @@ fn main() {
     // ---- Footer ----
     let fw1 = PAGE_W - 2.0 * MARGIN_X;
     let mut foot = table_top + table_h + 14.0;
-    foot = pdf.paragraph(MARGIN_X, foot, "Capex = purchases of property & equipment: FY2025 from the annual 10-K (20-F for Nebius); \"latest\" = FY2026 10-K for Microsoft (FY ends Jun) & Oracle (May), else nine months to 30 Sep 2026 (9M-26) from the Q3 10-Q (6-K for Nebius). xAI = SpaceX's SI segment capex. Click a link in the Capex column to open the filing. GW figures are press/analyst-sourced except where marked: SpaceX (xAI) reports \"nameplate compute\" in its 10-Q, CoreWeave and Oracle state power in 8-K earnings releases.", 7.2, gray.clone(), fw1) + 2.0;
+    foot = pdf.paragraph(MARGIN_X, foot, "Capex = purchases of property & equipment: FY2025 from the annual 10-K (20-F for Nebius); \"latest\" = FY2026 10-K for Microsoft (FY ends Jun) & Oracle (May), else nine months to 30 Sep 2026 (9M-26) from the Q3 10-Q (6-K for Nebius). xAI = SpaceX's SI segment capex. Anthropic = its IPO prospectus (S-1 / 424B4, Nov 2026). Click a link in the Capex column to open the filing. GW figures are press/analyst-sourced except where marked: SpaceX (xAI) reports \"nameplate compute\" in its 10-Q, CoreWeave and Oracle state power in 8-K earnings releases.", 7.2, gray.clone(), fw1) + 2.0;
     pdf.paragraph(MARGIN_X, foot, "Est. $/GW = flagship-project cost ÷ that project's power. \"facility\" excludes IT (industry ~$8–12B/GW); \"all-in\" includes GPUs/servers (~$35–60B/GW; Nvidia cites $50–60B). \"n/d\" = no per-project cost disclosed. Press/analyst-derived, not an SEC figure.", 7.2, gray.clone(), fw1);
 
     // Page 1 done — capture its ops.
@@ -663,6 +746,9 @@ fn main() {
         Sec { company: "Nebius (NBIS)", capex24: "$0.81B", capex25: "$4.07B", latest: "$15.4B  9M-26",
               guide: "—  (not in 6-K)", ppe: "$19.3B  (+249%)", ocf: "$4.23B  9M-26", ratio: "365%",
               leases: "$13.9B", annual: ("20-F ↗", NBIS), recent: ("6-K ↗", NBIS_Q) },
+        Sec { company: "Anthropic (ANT)", capex24: "$0.02B", capex25: "$0.13B", latest: "$0.93B  9M-26",
+              guide: "—  (not stated)", ppe: "$3.06B  (21×; Dec-25 $0.15B)", ocf: "$6.57B  9M-26", ratio: "14%",
+              leases: "$451.2B  (Dec-25 $50.2B; mostly compute)", annual: ("S-1 ↗", ANT_S1), recent: ("424B4 ↗", ANT_424) },
     ];
     let s_head = [
         "Company",
@@ -683,7 +769,7 @@ fn main() {
     let mut t2 = 24.0f32;
     pdf.line(MARGIN_X, by(t2), "SEC Financials — AI Data-Center Capex & Commitments (FY2025 → latest filing)", true, 15.0, title_c.clone(), None);
     t2 += 15.0;
-    t2 = pdf.paragraph(MARGIN_X, t2, "From each company's filings on SEC EDGAR as of Dec 2026: audited FY2024–25 annual capex (10-K; 20-F for Nebius; IPO prospectus for SpaceX) plus the latest period — Microsoft's and Oracle's FY2026 10-Ks, everyone else's Q3-2026 10-Q (6-K for Nebius). Sorted by FY2025 capex. OpenAI and Anthropic file nothing; xAI now reports inside SpaceX.", 9.0, gray.clone(), PAGE_W - 2.0 * MARGIN_X) + 2.0;
+    t2 = pdf.paragraph(MARGIN_X, t2, "From each company's filings on SEC EDGAR as of Dec 2026: audited FY2024–25 annual capex (10-K; 20-F for Nebius; IPO prospectuses for SpaceX & Anthropic) plus the latest period — Microsoft's and Oracle's FY2026 10-Ks, everyone else's Q3-2026 10-Q (6-K for Nebius; for Anthropic, 9M-26 from its Nov 2026 424B4). Sorted by FY2025 capex. OpenAI files nothing; xAI reports inside SpaceX; Anthropic is public since Nov 2026.", 9.0, gray.clone(), PAGE_W - 2.0 * MARGIN_X) + 2.0;
 
     let s_rows: Vec<Vec<(String, bool, Color, Option<String>)>> = secs
         .iter()
@@ -708,10 +794,10 @@ fn main() {
     // Footnotes (word-wrapped)
     let fw = PAGE_W - 2.0 * MARGIN_X;
     let mut f2 = s_bottom + 14.0;
-    f2 = pdf.paragraph(MARGIN_X, f2, "FY = fiscal year (Microsoft's ends June 30, Oracle's May 31; Amazon, Alphabet, Meta, SpaceX, CoreWeave & Nebius end December 31). 9M-26 = nine months to 30 Sep 2026 (unaudited 10-Q / 6-K). Capex = purchases of property & equipment from the cash-flow statement. Nebius is a foreign private issuer (20-F annual, 6-K quarterly; US GAAP). SpaceX's FY24/25 come from its IPO prospectus (424B4, 12 Jun 2026); its SI segment (xAI + X + Cursor) spent $40.0B of the $48.1B.", 7.2, gray.clone(), fw) + 2.0;
+    f2 = pdf.paragraph(MARGIN_X, f2, "FY = fiscal year (Microsoft's ends June 30, Oracle's May 31; Amazon, Alphabet, Meta, SpaceX, CoreWeave, Nebius & Anthropic end December 31). 9M-26 = nine months to 30 Sep 2026 (unaudited 10-Q / 6-K). Capex = purchases of property & equipment from the cash-flow statement. Nebius is a foreign private issuer (20-F annual, 6-K quarterly; US GAAP). SpaceX's FY24/25 come from its IPO prospectus (424B4, 12 Jun 2026); its SI segment (xAI + X + Cursor) spent $40.0B of the $48.1B. Anthropic's come from its IPO prospectus (424B4, 19 Nov 2026); beside $0.93B of capex it prepaid $1.96B for leased assets in 9M-26.", 7.2, gray.clone(), fw) + 2.0;
     f2 = pdf.paragraph(MARGIN_X, f2, "PP&E (property, plant & equipment), net = book value of land, buildings, servers and network gear after depreciation, at the latest balance-sheet date (30 Sep 2026 unless stated); Δ is vs. the FY2025 year-end (FY2025 → FY2026 for Microsoft & Oracle). Amazon, Alphabet, Meta & CoreWeave include finance-lease right-of-use assets.", 7.2, gray.clone(), fw) + 2.0;
-    f2 = pdf.paragraph(MARGIN_X, f2, "\"Leases not yet commenced\" = signed future lease payments not yet on the balance sheet, mostly data centers (and, for Alphabet & Meta, energy infrastructure). They roughly tripled in nine months: Meta $103.8B → $355.7B, Microsoft $92.7B → $364.6B, Oracle $43.4B → $288B, Alphabet $58.5B → $130.5B, Amazon $96.4B → $164.9B.", 7.2, gray.clone(), fw) + 2.0;
-    f2 = pdf.paragraph(MARGIN_X, f2, "Capex ÷ OCF (operating cash flow) shows how much of the cash generated from operations is reinvested in property & equipment. Above 100% the build-out is debt/equity-financed: Amazon's long-term debt rose from $68.8B to $180.9B in 2026; Alphabet (104%) raised $80B of equity; Oracle (174%) and SpaceX (367%) borrow and draw on IPO proceeds.", 7.2, gray.clone(), fw) + 2.0;
+    f2 = pdf.paragraph(MARGIN_X, f2, "\"Leases not yet commenced\" = signed future lease payments not yet on the balance sheet, mostly data centers (and, for Alphabet & Meta, energy infrastructure). They roughly tripled in nine months: Meta $103.8B → $355.7B, Microsoft $92.7B → $364.6B, Oracle $43.4B → $288B, Alphabet $58.5B → $130.5B, Amazon $96.4B → $164.9B — and Anthropic $50.2B → $451.2B (of $900.9B total committed spend).", 7.2, gray.clone(), fw) + 2.0;
+    f2 = pdf.paragraph(MARGIN_X, f2, "Capex ÷ OCF (operating cash flow) shows how much of the cash generated from operations is reinvested in property & equipment. Above 100% the build-out is debt/equity-financed: Amazon's long-term debt rose from $68.8B to $180.9B in 2026; Alphabet (104%) raised $80B of equity; Oracle (174%) and SpaceX (367%) borrow and draw on IPO proceeds. Anthropic (14%) is the outlier: it rents rather than builds, so its compute shows up as leases, not capex.", 7.2, gray.clone(), fw) + 2.0;
     pdf.paragraph(MARGIN_X, f2, "Read leverage, not just the ratio: the neoclouds now look alike (CoreWeave 418%, Nebius 365%) but differ underneath. CoreWeave carries $46.9B of debt and a $2.1B 9M net loss; Nebius's $4.2B OCF is mostly $7.8B of customer prepayments, it is profitable (9M net income $0.39B) and funds itself with $10.1B of 2026 convertibles.", 7.2, site_c.clone(), fw);
 
     // Page 2 done (SEC financials) — capture its ops.
@@ -721,7 +807,7 @@ fn main() {
     let mut t3 = 24.0f32;
     pdf.line(MARGIN_X, by(t3), "Where the capital sits — compute/servers vs. real estate (latest annual gross PP&E)", true, 15.0, title_c.clone(), None);
     t3 += 15.0;
-    t3 = pdf.paragraph(MARGIN_X, t3, "The audited equipment-vs-plant split that page 1's $/GW estimates approximate, from each SEC filing's property & equipment note: FY2025 year-end, FY2026 for Microsoft & Oracle, and 30 Sep 2026 (10-Q) for SpaceX, newly public. GPUs sit in the \"compute\" bucket; SEC filings do not isolate GPU spend.", 9.0, gray.clone(), PAGE_W - 2.0 * MARGIN_X) + 2.0;
+    t3 = pdf.paragraph(MARGIN_X, t3, "The audited equipment-vs-plant split that page 1's $/GW estimates approximate, from each SEC filing's property & equipment note: FY2025 year-end, FY2026 for Microsoft & Oracle, and 30 Sep 2026 for the newly public SpaceX (10-Q) and Anthropic (424B4). GPUs sit in the \"compute\" bucket; SEC filings do not isolate GPU spend.", 9.0, gray.clone(), PAGE_W - 2.0 * MARGIN_X) + 2.0;
 
     let comp_head = [
         "Company",
@@ -733,7 +819,7 @@ fn main() {
     ];
     let comp_w = [110.0f32, 172.0, 152.0, 110.0, 122.0, 120.0]; // 786
     // Ordered by FY2025 capex (matches the table above).
-    let comp_cells: [(&str, &str, &str, &str, &str, &str, &str); 8] = [
+    let comp_cells: [(&str, &str, &str, &str, &str, &str, &str); 9] = [
         ("Amazon (AWS) · FY25", "$172.5B  servers & networking", "$155.1B  land & buildings", "$71.7B", "in land & bldg¹", "10-K \u{2197}", AMZN),
         ("Alphabet (Google) · FY25", "~$122B  \u{2248}60% of tech. infra²", "~$82B DC bldg + $48.3B office²", "$78.6B  not yet in service", "embedded²", "10-K \u{2197}", GOOG),
         ("Meta Platforms · FY25", "$98.0B  servers & network assets", "$59.3B  buildings + land", "$50.5B", "$8.2B", "10-K \u{2197}", META),
@@ -742,6 +828,7 @@ fn main() {
         ("SpaceX (incl. xAI) · Sep-26", "$43.2B  servers & networking (Dec-25: $22.7B)", "$6.3B DC infra + $5.2B land & bldg\u{2077}", "$23.7B  (mostly servers & DC infra)", "n/d\u{2077}", "10-Q \u{2197}", SPCX_Q),
         ("CoreWeave (CRWV) · FY25", "$20.9B  technology (GPU) equip.", "leases its data centers\u{2076}", "$9.38B  construction in progress", "$0.44B fin. / $8.23B op. ROU\u{2076}", "10-K \u{2197}", CRWV),
         ("Nebius (NBIS) · FY25", "$3.12B  server & network equip.", "$0.38B buildings + land", "$2.42B  assets not yet in use", "none\u{2075}  (op. leases only)", "20-F \u{2197}", NBIS),
+        ("Anthropic (ANT) · Sep-26", "$2.22B  servers, network & infra equip. (Dec-25: $0.03B)", "$0.07B leasehold impr. only \u{2014} leases its DCs\u{2078}", "$0.88B", "$1.68B  (net; in PP&E)\u{2078}", "424B4 \u{2197}", ANT_424),
     ];
     let comp_rows: Vec<Vec<(String, bool, Color, Option<String>)>> = comp_cells
         .iter()
@@ -766,16 +853,17 @@ fn main() {
     cf = pdf.paragraph(MARGIN_X, cf, "\u{2074} Oracle (FY ended May 31, 2026): gross PP&E $122.7B, more than double FY2025's $59.6B; construction-in-progress (FY25: $16.5B) \"primarily consist[s] of computer equipment to be built and deployed at our data centers\" (10-K), so most of the $40.0B is compute. Finance-lease ROU ($7.5B net) sits inside PP&E, and $260B of data-center leases had not yet commenced ($288B by Aug-26).", 7.2, gray.clone(), fw) + 2.0;
     cf = pdf.paragraph(MARGIN_X, cf, "\u{2075} Nebius (FY2025 20-F, US GAAP): gross PP&E $6.19B. \"Assets not yet in use\" ($2.42B) is its construction-in-progress proxy. It reports operating leases only (ROU $0.92B) — no finance leases — plus ~$9.76B of leases not yet commenced (undiscounted), the SEC-filed proxy for its data-center pipeline.", 7.2, gray.clone(), fw) + 2.0;
     cf = pdf.paragraph(MARGIN_X, cf, "\u{2076} CoreWeave (FY2025 10-K) leases its data centers — operating-lease ROU $8.23B, owning little real estate — so its GAAP finance leases are small ($0.44B). Its leverage is debt, not leases: ~$21.4B of borrowings (GPU-collateralized term loans + 9%+ senior notes), plus $38.5B of leases not yet commenced. FY2025 RPO (backlog) $60.7B; net loss $1.17B, driven by interest on that debt. By Q3-2026: debt $46.9B, backlog ~$132.5B, gross PP&E $64.6B.", 7.2, gray.clone(), fw) + 2.0;
-    pdf.paragraph(MARGIN_X, cf, "\u{2077} SpaceX (Q3-2026 10-Q; xAI merged in before the Jun 2026 IPO): gross PP&E $110.0B (Dec-25: $55.3B), of which non-data-center assets are satellites $14.7B, machinery $11.0B, launch sites $3.2B and flight hardware $1.6B; \"land, buildings & improvements\" also covers launch facilities. Construction-in-progress is \"primarily comprised of servers and networking equipment as well as data center infrastructure\". Finance-lease ROU is not broken out in the PP&E note.", 7.2, gray.clone(), fw);
+    cf = pdf.paragraph(MARGIN_X, cf, "\u{2077} SpaceX (Q3-2026 10-Q; xAI merged in before the Jun 2026 IPO): gross PP&E $110.0B (Dec-25: $55.3B), of which non-data-center assets are satellites $14.7B, machinery $11.0B, launch sites $3.2B and flight hardware $1.6B; \"land, buildings & improvements\" also covers launch facilities. Construction-in-progress is \"primarily comprised of servers and networking equipment as well as data center infrastructure\". Finance-lease ROU is not broken out in the PP&E note.", 7.2, gray.clone(), fw) + 2.0;
+    pdf.paragraph(MARGIN_X, cf, "\u{2078} Anthropic (424B4, 30 Sep 2026): gross PP&E $3.19B (Dec-25: $0.16B). It owns no buildings or land \u{2014} it leases data-center capacity (e.g. colocation with Fluidstack) \u{2014} and took its first finance leases in 2026 (ROU $1.68B net, $1.76B at cost, included in PP&E). Operating-lease ROU $2.84B; $451.2B of compute/infrastructure leases not yet commenced, commencing 2026\u{2013}2028.", 7.2, gray.clone(), fw);
 
     // Page 3 done (PP&E composition) — capture its ops.
     let page3 = PdfPage::new(printpdf::Mm(297.0), printpdf::Mm(210.0), std::mem::take(&mut pdf.ops));
 
     // ===================== PAGE 4: private operators (estimates) =====================
     let mut t4 = 24.0f32;
-    pdf.line(MARGIN_X, by(t4), "Private operators — GPU/silicon vs. construction, power & land", true, 15.0, title_c.clone(), None);
+    pdf.line(MARGIN_X, by(t4), "AI labs — GPU/silicon vs. construction, power & land", true, 15.0, title_c.clone(), None);
     t4 += 15.0;
-    t4 = pdf.paragraph(MARGIN_X, t4, "OpenAI and Anthropic file no SEC reports; xAI has reported inside SpaceX (\"SI\" segment) since the Jun 2026 IPO, but without a chip-vs-plant split. The figures below are company announcements or press/analyst ESTIMATES — not audited. They are shown apart from the SEC pages on purpose.", 9.0, gray.clone(), PAGE_W - 2.0 * MARGIN_X) + 2.0;
+    t4 = pdf.paragraph(MARGIN_X, t4, "OpenAI files no SEC reports; xAI has reported inside SpaceX (\"SI\" segment) since the Jun 2026 IPO, but without a chip-vs-plant split; Anthropic is public since its Nov 2026 IPO, but most of its compute is leased. The figures below are company announcements or press/analyst ESTIMATES — not audited. They are shown apart from the SEC pages on purpose.", 9.0, gray.clone(), PAGE_W - 2.0 * MARGIN_X) + 2.0;
 
     let priv_head = [
         "Company / flagship",
@@ -798,10 +886,10 @@ fn main() {
             "~65\u{2013}70% silicon — the only one of the three with a separately-financed plant figure to check against. Sources: CNBC, DataCenterDynamics, Crusoe.",
         ),
         (
-            "Anthropic — mostly rented compute",
-            "Largely leased, not owned: AWS Trainium2 (>1M, \"Project Rainier\"), Google TPU v7 (\u{2264}1M), Azure (Nvidia), xAI Colossus 1 (~$1.25B/mo)",
-            "$50B Fluidstack build (Abernathy, TX + Lake Mariner, NY); compute-vs-real-estate split not disclosed.",
-            "n/a — Anthropic's spend is dominated by multi-year compute leases (opex), not an owned chip-vs-plant capex split. Sources: Anthropic, CNBC, DataCenterDynamics.",
+            "Anthropic (ANT) — public since Nov 2026; mostly leased compute",
+            "Owned: $2.22B servers & network equip. gross (424B4, Sep-26) + $1.76B finance-lease ROU. Leased: AWS Trainium2 (>1M, \"Project Rainier\"), Google TPU v7 (\u{2264}1M), Azure (Nvidia), xAI Colossus 1 (~$1.25B/mo)",
+            "Owns no buildings: $0.88B construction-in-progress + $0.07B leasehold improvements; data centers leased / colocated (Fluidstack: Abernathy, TX + Lake Mariner, NY).",
+            "SEC-filed for the owned slice (424B4): ~70% compute of $3.19B gross PP&E \u{2014} but tiny next to $451.2B of leases not yet commenced (opex, not capex).",
         ),
     ];
     let priv_rows: Vec<Vec<(String, bool, Color, Option<String>)>> = priv_cells
@@ -820,7 +908,7 @@ fn main() {
     let pfw = PAGE_W - 2.0 * MARGIN_X;
     let mut pf = priv_bottom + 16.0;
     pf = pdf.paragraph(MARGIN_X, pf, "Industry rule of thumb for an all-in AI training cluster: GPUs/servers \u{2248} 60\u{2013}80% of capex, the physical facility (shell, power, cooling, land) \u{2248} 20\u{2013}40% (Epoch AI; SemiAnalysis). xAI's reported chip-only figure and OpenAI's separately-financed ~$15B for 1.2 GW of plant are both consistent with this.", 7.5, gray.clone(), pfw) + 3.0;
-    pf = pdf.paragraph(MARGIN_X, pf, "This contrasts with the public companies' audited PP&E split on page 3: there the \"compute\" and real-estate buckets are reported line items; here both sides are estimates, and for Anthropic the spend is mostly multi-year compute leases (opex) rather than owned capital.", 7.5, gray.clone(), pfw) + 3.0;
+    pf = pdf.paragraph(MARGIN_X, pf, "This contrasts with the public companies' audited PP&E split on page 3: there the \"compute\" and real-estate buckets are reported line items; here both sides are estimates for xAI and OpenAI; Anthropic's owned split is now SEC-filed, but its spend is mostly multi-year compute leases (opex) rather than owned capital.", 7.5, gray.clone(), pfw) + 3.0;
     pf = pdf.paragraph(MARGIN_X, pf, "The exception: xAI's compute is sold through SpaceX, public since June 2026. SpaceX's IPO Free Writing Prospectus (Rule 433, File 333-296070, filed 5 Jun 2026) discloses a Cloud Service Agreement with Google \u{2014} $920M/mo for ~110k Nvidia GPUs + CPUs/memory, Oct 2026\u{2013}Jun 2029 (~$11B/yr, ~$30B over the term), ramping at a reduced fee through Sep 2026. Together with the Anthropic lease ($1.25B/mo for Colossus 1), this was the first xAI/SpaceX compute revenue to surface in an SEC filing. SpaceX's Q3-2026 10-Q now books it: SI \"infrastructure\" revenue $7.0B in Q3 (9M: $9.7B), one SI customer = 34.5% of Q3 revenue, SI capex $40.0B in 9M-26, and servers & networking gross PP&E $43.2B (page 3).", 7.5, gray.clone(), pfw) + 3.0;
     pf = pdf.paragraph(MARGIN_X, pf, "A second FWP (8 Jun 2026) attaches SpaceX's BaFin-approved EU retail prospectus, which also quantifies the hardware: Colossus I+II \u{2248}1.0 GW of compute power collectively; Colossus 1's first cluster ~100k H100 (~130 MW) online in 122 days, Colossus 2's first cluster ~110k GB200 (~210 MW) in 91 days, with \u{2265}220k GB300 and >400 MW more in the next phase \u{2014} the first GW capacity figure for xAI in an SEC-filed document. SpaceX's 10-Qs now report it as a KPI: \"nameplate compute\" (installed GPUs \u{00d7} all-in power) of 1.7 GW at 30 Sep 2026, up from 1.4 GW at 30 Jun and 0.6 GW a year earlier (see page 5).", 7.5, gray.clone(), pfw) + 3.0;
     pdf.paragraph(MARGIN_X, pf, "Links to each operator's primary source are in the Capex column on page 1; Amazon's Q3 10-Q also discloses the AWS expansions with OpenAI (+$100B over 8 yrs) and Anthropic (>$100B over 10 yrs).", 7.5, gray.clone(), pfw);
@@ -834,7 +922,7 @@ fn main() {
     let mut t5 = 24.0f32;
     pdf.line(MARGIN_X, by(t5), "Off-grid vs on-grid capacity — and how little of it is in the SEC filings", true, 15.0, title_c.clone(), None);
     t5 += 15.0;
-    t5 = pdf.paragraph(MARGIN_X, t5, "How each operator's data centers are powered, in GW. The off-grid / behind-the-meter column is press / permit / satellite-sourced (Cleanview) — it does NOT appear in any SEC filing. Capacity is an SEC figure ONLY for CoreWeave (10-K / 8-K), Nebius (20-F) and xAI via SpaceX (prospectus, now a 10-Q KPI) — shown in green; every other GW here is a press/analyst estimate, since the hyperscalers disclose no capacity and OpenAI/Anthropic file nothing.", 9.0, gray.clone(), PAGE_W - 2.0 * MARGIN_X) + 2.0;
+    t5 = pdf.paragraph(MARGIN_X, t5, "How each operator's data centers are powered, in GW. The off-grid / behind-the-meter column is press / permit / satellite-sourced (Cleanview) — it does NOT appear in any SEC filing. Capacity is an SEC figure ONLY for CoreWeave (10-K / 8-K), Nebius (20-F) and xAI via SpaceX (prospectus, now a 10-Q KPI) — shown in green; every other GW here is a press/analyst estimate, since the hyperscalers disclose no capacity, OpenAI files nothing and Anthropic's IPO prospectus states no GW.", 9.0, gray.clone(), PAGE_W - 2.0 * MARGIN_X) + 2.0;
 
     let og_head = [
         "Operator",
@@ -872,8 +960,8 @@ fn main() {
          "None \u{2014} owned / greenfield, grid-connected",
          "0.17 GW active / >2 GW contracted \u{2014} disclosed in the 20-F", true),
         ("Anthropic",
-         "None owned \u{2014} rents partner compute (some itself off-grid, e.g. xAI Colossus)",
-         "Via partners (AWS / Google / Azure) \u{2014} n/d", false),
+         "None owned \u{2014} leases DCs & partner compute (some itself off-grid, e.g. xAI Colossus)",
+         "Via leases & partners (AWS / Google / Azure / Fluidstack) \u{2014} 424B4 states no GW", false),
     ];
     let og_rows: Vec<Vec<(String, bool, Color, Option<String>)>> = og
         .iter()
@@ -890,7 +978,7 @@ fn main() {
     let ofw = PAGE_W - 2.0 * MARGIN_X;
     let mut of = og_bottom + 13.0;
     of = pdf.paragraph(MARGIN_X, of, "The capacity split (press, not SEC): Cleanview counts ~56 GW of planned behind-the-meter / off-grid capacity \u{2014} about 30% of all planned US data-center capacity \u{2014} with ~2 GW online today, almost entirely gas-fired. The other ~70% is grid-connected. None of this off-grid split appears in any SEC filing.", 7.4, offc.clone(), ofw) + 2.5;
-    of = pdf.paragraph(MARGIN_X, of, "Per the filings: 0 SEC filers disclose any off-grid / self-generated capacity or an on-/off-grid split. Three quantify capacity at all: CoreWeave (10-K; ~1.7 GW active by Q3 per its 8-K release) and Nebius (20-F) on-grid, and xAI via SpaceX \u{2014} first in the IPO prospectus (FWP, 8 Jun 2026: Colossus I+II \u{2248}1.0 GW), now as a 10-Q KPI: 1.7 GW nameplate compute at 30 Sep 2026. Oracle's 8-K states only an increment (+850 MW in Q1 FY27). The hyperscalers disclose no GW totals; OpenAI and Anthropic file nothing.", 7.4, gray.clone(), ofw) + 2.5;
+    of = pdf.paragraph(MARGIN_X, of, "Per the filings: 0 SEC filers disclose any off-grid / self-generated capacity or an on-/off-grid split. Three quantify capacity at all: CoreWeave (10-K; ~1.7 GW active by Q3 per its 8-K release) and Nebius (20-F) on-grid, and xAI via SpaceX \u{2014} first in the IPO prospectus (FWP, 8 Jun 2026: Colossus I+II \u{2248}1.0 GW), now as a 10-Q KPI: 1.7 GW nameplate compute at 30 Sep 2026. Oracle's 8-K states only an increment (+850 MW in Q1 FY27). The hyperscalers disclose no GW totals; OpenAI files nothing; Anthropic's IPO prospectus gives $451.2B of leases but no GW.", 7.4, gray.clone(), ofw) + 2.5;
     of = pdf.paragraph(MARGIN_X, of, "Off-grid figures are press / satellite / permit-sourced: xAI ~1.5 GW of on-site turbines (Memphis); OpenAI Stargate one planned site 2.45 GW on-site (New Mexico pipeline denied); Meta's $1.6B / 400 MW Williams plant (New Albany). On-grid GW for the hyperscalers are analyst estimates, not SEC figures \u{2014} even SpaceX's prospectus states no grid split for Colossus.", 7.4, gray.clone(), ofw);
     pdf.line(MARGIN_X, by(of), "Cleanview \u{2014} \"Bypassing the Grid\" (behind-the-meter data centers, 2026) \u{2197}", false, 7.4, link_c.clone(), Some(CLEANVIEW));
     of += 9.5;
@@ -902,8 +990,122 @@ fn main() {
 
     let page5 = PdfPage::new(printpdf::Mm(297.0), printpdf::Mm(210.0), std::mem::take(&mut pdf.ops));
 
+    // ===================== PAGE 6: global AI-compute map (Epoch AI) =====================
+    let mut t6 = 24.0f32;
+    pdf.line(MARGIN_X, by(t6), "Where the world's AI compute went \u{2014} share of AI chips delivered, 2022 \u{2013} mid-2026", true, 15.0, title_c.clone(), None);
+    t6 += 15.0;
+    t6 = pdf.paragraph(MARGIN_X, t6, "Cumulative AI-chip compute that arrived in each country, Jan 2022 \u{2013} Jun 2026, in H100-equivalents (world: 27.5M H100e), from Epoch AI's customs-based AI Chip Imports data. The US took 70.2% \u{2014} about 7\u{00d7} China's 10.1% (incl. Huawei/Cambricon domestic chips) and 13\u{00d7} the EU's 5.2%; no other country exceeds 3.5%. Press/research estimate, not an SEC figure.", 9.0, gray.clone(), PAGE_W - 2.0 * MARGIN_X) + 4.0;
+
+    // Equirectangular projection, lat 80N..56S.
+    let map_w = 615.0f32;
+    let map_x = (PAGE_W - map_w) / 2.0;
+    let (lat_n, lat_s) = (80.0f32, -56.0f32);
+    let map_h = map_w * (lat_n - lat_s) / 360.0;
+    let map_top = t6;
+    let proj = |lon: f32, lat: f32| -> (f32, f32) {
+        let lat = lat.clamp(lat_s, lat_n);
+        (map_x + (lon + 180.0) / 360.0 * map_w, by(map_top + (lat_n - lat) / (lat_n - lat_s) * map_h))
+    };
+    pdf.fill_rect(map_x, by(map_top + map_h), map_w, map_h, rgb(248, 250, 252));
+    let border_w = rgb(255, 255, 255);
+    for (code, rings) in WORLD.iter() {
+        let col = share_color(compute_share(code));
+        let rr: Vec<Vec<(f32, f32)>> = rings
+            .iter()
+            .map(|r| r.chunks(2).map(|c| proj(c[0] as f32 / 10.0, c[1] as f32 / 10.0)).collect())
+            .collect();
+        pdf.poly(rr, col, border_w.clone(), 0.25);
+    }
+    // Singapore is too small for the 1:110m borders — mark it.
+    {
+        let (sx, sy) = proj(103.8, 1.35);
+        pdf.fill_rect(sx - 1.6, sy - 1.6, 3.2, 3.2, share_color(Some(0.199)));
+    }
+    pdf.seg(map_x, by(map_top), map_x + map_w, by(map_top), 0.5, border.clone());
+    pdf.seg(map_x, by(map_top + map_h), map_x + map_w, by(map_top + map_h), 0.5, border.clone());
+
+    // Labels: (text, lon, lat, white text on dark fill)
+    let labels: [(&str, f32, f32, bool); 16] = [
+        ("United States 70.2%", -121.0, 39.0, true),
+        ("China 10.1%", 90.0, 35.0, true),
+        ("EU-27 5.2%", -44.0, 43.0, false),
+        ("UK 1.25%", -30.0, 56.5, false),
+        ("Norway 0.48%", -16.0, 73.0, false),
+        ("Iceland 0.36%", -36.0, 66.0, false),
+        ("Canada 0.53%", -115.0, 60.0, false),
+        ("India 1.65%", 52.0, 11.0, false),
+        ("Japan 1.57%", 142.0, 40.0, false),
+        ("S. Korea 0.38%", 128.0, 30.0, false),
+        ("Malaysia 3.5%", 75.0, 4.0, false),
+        ("Singapore 0.20% \u{25aa}", 68.0, -1.5, false),
+        ("Australia 1.45%", 122.0, -26.0, false),
+        ("UAE 0.33%", 40.0, 20.0, false),
+        ("Brazil 0.27%", -60.0, -10.0, false),
+        ("Taiwan \u{2264}~5% of NVDA\u{00b9}", 128.0, 17.0, false),
+    ];
+    let white = rgb(255, 255, 255);
+    for (txt, lon, lat, light) in labels.iter() {
+        let (lx, ly) = proj(*lon, *lat);
+        let c = if *light { white.clone() } else { title_c.clone() };
+        pdf.line(lx, ly, txt, true, 7.2, c, None);
+    }
+    // Leader lines for the labels placed off their country.
+    for (lon0, lat0, lon1, lat1) in [(-23.0f32, 55.5f32, -3.0f32, 54.0f32), (98.0, 4.5, 101.5, 4.0), (95.0, -1.0, 103.8, 1.35), (-26.0, 44.0, -2.0, 45.0), (-2.0, 72.0, 9.0, 62.0), (67.0, 12.0, 76.0, 17.0), (127.5, 18.5, 121.0, 23.5)] {
+        let (a, b) = proj(lon0, lat0);
+        let (c, d) = proj(lon1, lat1);
+        pdf.seg(a, b, c, d, 0.4, title_c.clone());
+    }
+
+    // Legend
+    let mut ly6 = map_top + map_h + 12.0;
+    let legend: [(&str, Option<f32>); 7] = [
+        ("\u{2265}50%", Some(60.0)), ("5\u{2013}50%", Some(6.0)), ("1\u{2013}5%", Some(2.0)),
+        ("0.3\u{2013}1%", Some(0.5)), ("0.1\u{2013}0.3%", Some(0.2)), ("0.005\u{2013}0.1%", Some(0.01)),
+        ("<0.005% / not in customs data (Taiwan: see \u{00b9})", None),
+    ];
+    // (ranked list below: share, then cumulative H100-equivalents)
+    let mut lx6 = MARGIN_X;
+    pdf.line(lx6, by(ly6), "Share of world AI compute:", true, 7.4, title_c.clone(), None);
+    lx6 += pdf.width("Share of world AI compute:", true, 7.4) * WRAP_FUDGE + 8.0;
+    for (txt, v) in legend.iter() {
+        pdf.fill_rect(lx6, by(ly6) - 1.0, 14.0, 8.0, share_color(*v));
+        pdf.line(lx6 + 17.0, by(ly6), txt, false, 7.4, gray.clone(), None);
+        lx6 += 17.0 + pdf.width(txt, false, 7.4) * WRAP_FUDGE + 12.0;
+    }
+    ly6 += 14.0;
+
+    // Ranked list — 3 columns x 8 rows, each: share · H100-equivalents · chip units.
+    let col_w6 = (PAGE_W - 2.0 * MARGIN_X) / 3.0;
+    for c in 0..3 {
+        let cx = MARGIN_X + c as f32 * col_w6;
+        pdf.line(cx + 100.0, by(ly6), "share", true, 6.6, gray.clone(), None);
+        pdf.line(cx + 138.0, by(ly6), "H100-eq.", true, 6.6, gray.clone(), None);
+        pdf.line(cx + 186.0, by(ly6), "chips", true, 6.6, gray.clone(), None);
+    }
+    ly6 += 10.0;
+    for (i, (name, share, h, units)) in COMPUTE_TOP.iter().enumerate() {
+        let (cx, row) = (MARGIN_X + (i / 8) as f32 * col_w6, (i % 8) as f32);
+        let y = by(ly6 + row * 10.0);
+        pdf.line(cx, y, &format!("{}. {}", i + 1, name), i < 3, 7.6, company_c.clone(), None);
+        pdf.line(cx + 100.0, y, share, true, 7.6, capex_c.clone(), None);
+        pdf.line(cx + 138.0, y, h, false, 7.6, gray.clone(), None);
+        pdf.line(cx + 186.0, y, units, false, 7.6, ink.clone(), None);
+    }
+    let mut f6 = ly6 + 8.0 * 10.0 + 4.0;
+    let fw6 = PAGE_W - 2.0 * MARGIN_X;
+    f6 = pdf.paragraph(MARGIN_X, f6, "Method (Epoch AI): customs data for server and server-part imports, minus a 2021 baseline, net of re-exports via Singapore and Hong Kong; chips made and used in China are added from chip-sales data. These are ARRIVALS, not installed or running capacity, in H100-equivalents (peak 8-bit throughput; one B300 \u{2248} 2.5, one TPU v5e \u{2248} 0.2) \u{2014} \"chips\" is the physical unit count (world 24.5M) \u{2014} not gigawatts, so not comparable with the GW on page 1. Ranges are wide: US 13.8\u{2013}24.5M, China 2.1\u{2013}4.8M H100e.", 7.2, gray.clone(), fw6) + 2.0;
+    f6 = pdf.paragraph(MARGIN_X, f6, "The EU is a single customs territory, so its 27 member states (Germany, France, the Netherlands, Ireland, Sweden, Finland, Spain, Italy \u{2026}) share one colour; no per-member split exists in this data. Non-EU Europe is shown separately (UK, Norway, Iceland, Switzerland). Malaysia (3.5%) is largely Johor, across the strait from Singapore. Map: Natural Earth 1:110m (Singapore marked \u{25aa}).", 7.2, gray.clone(), fw6) + 2.0;
+    f6 = pdf.paragraph(MARGIN_X, f6, "Versus NVIDIA's SEC filings: NVIDIA reports revenue only by its DIRECT customers' headquarters \u{2014} United States / Taiwan / China (incl. Hong Kong) / Other \u{2014} and never names Europe. FY2026 10-K: US 69.3% ($149.6B), Taiwan 19.6% ($42.3B), China 9.1% ($19.7B), Other 2.0% ($4.3B) of $215.9B. 9M FY2027 10-Q (to 25 Oct 2026): US 67.0%, Taiwan 23.6%, China 8.0%, Other 1.4% of $293.7B. European demand is hidden inside the US bucket (hyperscalers' EU data centers) and the Taiwan bucket (ODMs building servers): the 10-K estimates 76% of Taiwan-HQ data-center revenue went to end customers \"in the United States and Europe\", without a split. \"Other\", which would hold any Europe-headquartered direct buyers, is \u{2264}2% of revenue. So the SEC data cannot confirm Epoch's 5.2% EU share; it only bounds Europe-HQ direct purchases at a few percent. Its China figure (8\u{2013}9% of revenue) is close to Epoch's 10.1% (which also counts Huawei/Cambricon chips).", 7.2, capex_c.clone(), fw6) + 2.0;
+    f6 = pdf.paragraph(MARGIN_X, f6, "\u{00b9} Taiwan (shown separately from China; grey = not captured, since chips made and used there never cross a border). Per NVIDIA's SEC filings it plays three roles: (1) it MAKES the chips \u{2014} TSMC fabricates NVIDIA's wafers, Hon Hai (Foxconn) and Wistron assemble and test them (10-K); NVIDIA pays them, so this is cost, not revenue. (2) It BUILDS the servers \u{2014} Taiwan-headquartered ODMs/OEMs are NVIDIA's #2 revenue region: $42.3B (19.6%) in FY2026 and $69.3B (23.6%) in 9M FY2027, the top five = 82\u{2013}91% of it; ~76% of that data-center revenue goes on to end customers in the US and Europe (10-K). (3) How much AI compute STAYS in Taiwan is not disclosed \u{2014} but the filings bound it: at most the ~24% of Taiwan data-center revenue not attributed to US/Europe end customers, i.e. \u{2264}~$10B or ~5% of NVIDIA's FY2026 revenue, and that remainder may also go to Japan, Korea, the Middle East etc. The Q3 FY2027 10-Q adds that NVIDIA is reviewing \"certain Taiwan deliveries of controlled products involving one customer\" for U.S. export-control compliance.", 7.2, capex_c.clone(), fw6) + 2.0;
+    pdf.line(MARGIN_X, by(f6 + 2.0), "Epoch AI \u{2014} AI Chip Imports explorer (CC BY 4.0; data retrieved 10 Dec 2026) \u{2197}", false, 7.4, link_c.clone(), Some(EPOCH_IMPORTS));
+    pdf.line(MARGIN_X + 330.0, by(f6 + 2.0), "Epoch AI \u{2014} per-country CSV \u{2197}", false, 7.4, link_c.clone(), Some(EPOCH_CSV));
+    pdf.line(MARGIN_X + 470.0, by(f6 + 2.0), "NVIDIA FY2026 10-K \u{2197}", false, 7.4, link_c.clone(), Some(NVDA));
+    pdf.line(MARGIN_X + 580.0, by(f6 + 2.0), "NVIDIA Q3 FY2027 10-Q \u{2197}", false, 7.4, link_c.clone(), Some(NVDA_Q));
+
+    let page6 = PdfPage::new(printpdf::Mm(297.0), printpdf::Mm(210.0), std::mem::take(&mut pdf.ops));
+
     // ---- Save ----
-    doc.with_pages(vec![page1, page2, page3, page4, page5]);
+    doc.with_pages(vec![page1, page2, page3, page4, page5, page6]);
     let mut sw: Vec<printpdf::PdfWarnMsg> = Vec::new();
     let bytes = doc.save(&PdfSaveOptions::default(), &mut sw);
     std::fs::write("pdf/datacenter_sources.pdf", &bytes).expect("write pdf");

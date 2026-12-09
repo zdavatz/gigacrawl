@@ -216,7 +216,7 @@ fn main() {
             1/ Power capacity (GW), operational vs. planned, with FY2025 capex & est. $/GW — Amazon, Microsoft, Google, Meta, Oracle, xAI, OpenAI, Anthropic.\n\
             2/ The SEC financials: FY24–25 capex plus the latest filings (Q3-2026 10-Qs; Microsoft & Oracle FY2026 10-Ks), PP&E, operating cash flow, capex÷OCF, 2026 guidance and \"leases not yet commenced\" — now incl. SpaceX (xAI).\n\
             3/ Where the capital actually sits — compute/servers vs. real estate vs. construction-in-progress, straight from each property & equipment note.\n\
-            4/ The private players (xAI, OpenAI, Anthropic): press/analyst estimates of GPUs/silicon vs. construction/power/land — plus the SpaceX FWP exception above.\n\
+            4/ The AI labs (xAI, OpenAI, Anthropic): press/analyst estimates of GPUs/silicon vs. construction/power/land — plus the SpaceX FWP exception above.\n\
             5/ Off-grid vs on-grid: what the SEC filings actually disclose about how the data centers are powered. Capacity is now SEC-quantified by three (CoreWeave ~1.7 GW, Nebius, xAI 1.7 GW via SpaceX's 10-Q) — but still not one filer states a grid split, and the ~56 GW behind-the-meter gas build-out remains invisible to the filings.\n\n\
             Every figure links to its SEC filing — download the PDF (here, or on GitHub) to click through: {pdf_url}\n\
             #AI #DataCenters #CapEx #SEC"
@@ -396,7 +396,7 @@ fn main() {
                 "3/ Where the capital actually sits — compute/servers vs. real estate vs. construction-in-progress, straight from each property & equipment note. SEC filings do not isolate GPU spend."
             ),
             format!(
-                "4/ The private players (xAI, OpenAI, Anthropic): press/analyst estimates of GPUs/silicon vs. construction/power/land. It's why xAI's plant looks cheap — they cut the facility cost, but the GPUs still dominate the all-in."
+                "4/ The AI labs (xAI, OpenAI, Anthropic): press/analyst estimates of GPUs/silicon vs. construction/power/land. It's why xAI's plant looks cheap — they cut the facility cost, but the GPUs still dominate the all-in."
             ),
             format!(
                 "5/ Off-grid vs on-grid: what the 10-Ks actually disclose about how these data centers are powered — essentially nothing. 0 of 8 SEC filers state grid vs self-generation; the ~56 GW behind-the-meter gas build-out (xAI, Meta's Williams plant, Stargate) is invisible to SEC filings.\n\n\
@@ -447,7 +447,7 @@ fn main() {
             1/ Power capacity (GW), operational vs. planned, with FY2025 capex & est. $/GW — Amazon, Microsoft, Google, Meta, Oracle, xAI, OpenAI, Anthropic.\n\
             2/ The SEC financials: FY24–25 capex plus the latest filings (Q3-2026 10-Qs; Microsoft & Oracle FY2026 10-Ks), PP&E, operating cash flow, capex÷OCF, 2026 guidance and \"leases not yet commenced\" — now incl. SpaceX (xAI).\n\
             3/ Where the capital actually sits — compute/servers vs. real estate vs. construction-in-progress, straight from each property & equipment note.\n\
-            4/ The private players (xAI, OpenAI, Anthropic): press/analyst estimates of GPUs/silicon vs. construction/power/land. It's why xAI's plant looks cheap — they cut the facility cost, but GPUs still dominate the all-in.\n\
+            4/ The AI labs (xAI, OpenAI, Anthropic): press/analyst estimates of GPUs/silicon vs. construction/power/land. It's why xAI's plant looks cheap — they cut the facility cost, but GPUs still dominate the all-in.\n\
             5/ Off-grid vs on-grid: what the 10-Ks disclose about how the data centers are powered — almost nothing. The ~56 GW behind-the-meter gas build-out is invisible to SEC filings.\n\n\
             Full PDF: {pdf_url}\n\
             #AI #DataCenters #CapEx #SEC"
@@ -709,18 +709,18 @@ fn main() {
             ),
         ],
         [
-            Cell::new("Anthropic", Style::Bold, COMPANY_FG),
+            Cell::new("Anthropic (ANT)", Style::Bold, COMPANY_FG),
             Cell::new(
-                "Limited owned capacity (mostly partner access)",
+                "Mostly leased / partner compute; owned servers $2.2B gross (Sep-26)",
                 Style::Regular,
                 CELL_FG,
             ),
             Cell::new(
-                "Multi-GW access via partners (1+ GW coming online 2026–2027)",
+                "Multi-GW via leases & partners — $451B of leases not yet commenced (2026–28)",
                 Style::Regular,
                 CELL_FG,
             ),
-            Cell::new("Private — $50B US plan", Style::Regular, NOTE_FG),
+            Cell::new("$0.13B FY25\n$0.93B 9M-26", Style::Bold, CAPEX_FG),
             Cell::new("— (n/d)", Style::Regular, NOTE_FG),
             Cell::new(
                 "Own (Fluidstack): Abernathy, TX (~168 MW) · Lake Mariner, NY (~360 MW). Partners: AWS Trainium2 (~500k→1M), Google TPU v7 (≤1M), Azure (Nvidia), xAI Colossus 1",
@@ -728,7 +728,7 @@ fn main() {
                 SITE_FG,
             ),
             Cell::new(
-                "$50B US infrastructure plan. Amazon 10-Q: AWS commitment expanded by >$100B over 10 yrs (Q2 2026). Leases xAI compute at $1.25B/mo (SpaceX FWP).",
+                "Public since Nov 2026 IPO (Nasdaq: ANT, $83/sh; ~$105B net incl. Google/Nvidia/AMD placement). 424B4: $900.9B committed spend, mostly compute. 9M-26 OCF +$6.6B. Amazon 10-Q: AWS >$100B/10 yrs. Leases xAI at $1.25B/mo (SpaceX FWP).",
                 Style::Regular,
                 NOTE_FG,
             ),
@@ -738,7 +738,7 @@ fn main() {
     let footnotes: [&str; 3] = [
         "¹ Meta Q3-2026 10-Q: \"We anticipate making capital expenditures of approximately $135 billion to $145 billion in 2026 to support our AI efforts and core business.\" (FY2025 10-K: $115–135B.)",
         "² Est. $/GW = a company's flagship-project cost ÷ that project's power. \"facility\" excludes IT (industry benchmark ~$8–12B/GW); \"all-in\" includes GPUs/servers (~$35–60B/GW; Nvidia cites $50–60B). \"n/d\" = no per-project cost disclosed. Press/analyst-derived, not an SEC figure.",
-        "Capex = purchases of property & equipment from the cash-flow statement: FY2025 from the annual 10-K (20-F for Nebius); \"latest\" = FY2026 10-K for Microsoft (FY ends Jun) & Oracle (May), else nine months to 30 Sep 2026 (9M-26) from the Q3 10-Q (6-K for Nebius). xAI is now SpaceX's \"SI\" segment (SpaceX IPO Jun 2026); OpenAI & Anthropic are private. GW figures are press/analyst-sourced except: SpaceX reports \"nameplate compute\" in its 10-Q; CoreWeave and Oracle state power in 8-K earnings releases.",
+        "Capex = purchases of property & equipment from the cash-flow statement: FY2025 from the annual 10-K (20-F for Nebius); \"latest\" = FY2026 10-K for Microsoft (FY ends Jun) & Oracle (May), else nine months to 30 Sep 2026 (9M-26) from the Q3 10-Q (6-K for Nebius). xAI is now SpaceX's \"SI\" segment (SpaceX IPO Jun 2026); Anthropic from its IPO prospectus (424B4, Nov 2026); OpenAI is private. GW figures are press/analyst-sourced except: SpaceX reports \"nameplate compute\" in its 10-Q; CoreWeave and Oracle state power in 8-K earnings releases.",
     ];
 
     // ---- Pre-compute wrapped lines per cell to derive row heights ----
