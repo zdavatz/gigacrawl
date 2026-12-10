@@ -359,7 +359,8 @@ const CLEANVIEW: &str = "https://cleanview.co/reports/behind-the-meter-data-cent
 // SpaceX IPO Free Writing Prospectus (Rule 433, File 333-296070, filed 5 Jun 2026):
 // discloses the Google Cloud Service Agreement — $920M/mo, ~110k Nvidia GPUs,
 // Oct 2026–Jun 2029. (The Anthropic contract — $1.25B/mo, Colossus I+II — was
-// already in the S-1 of 20 May 2026.)
+// already in the S-1 of 20 May 2026; amended May–Oct 2026 to up to $120.5B into
+// 2029, ~$3.1B/mo once fully delivered in Dec 2026, per Anthropic's 424B4.)
 const SPACEX_FWP: &str = "https://www.sec.gov/Archives/edgar/data/1181412/000162828026041150/spacexagreementfwp.htm";
 // SpaceX FWP of 8 Jun 2026: attaches the BaFin-approved EU retail prospectus, which
 // discloses Colossus I+II ≈1.0 GW of compute power (C1 first cluster ~100k H100/~130 MW
@@ -544,7 +545,7 @@ fn main() {
             cost_gw: "~$9–15B/GW (all-in)",
             links: &[("10-Q ↗", SPCX_Q), ("FWP ↗", SPACEX_FWP)],
             sites: "Memphis, TN — Colossus 1 (~0.3 GW; ~230k GPUs; first 100k H100 / ~130 MW in 122 days) + Colossus 2 (first 110k GB200 / ~210 MW in 91 days; ≥220k GB300 / >400 MW next); power hub in Southaven, MS",
-            notes: "Now SEC-reported: xAI is SpaceX's \"SI\" segment (IPO Jun 2026). Q3 SI infra revenue $7.0B — Anthropic $1.25B/mo (S-1) + Google $920M/mo (FWP) compute leases; one SI customer = 34.5% of Q3 revenue. SpaceX backlog $63.0B.",
+            notes: "Now SEC-reported: xAI is SpaceX's \"SI\" segment (IPO Jun 2026). Q3 SI infra revenue $7.0B — Anthropic up to $120.5B, ~$3.1B/mo from Dec-26 (ANT 424B4) + Google $920M/mo (FWP) compute leases; one SI customer = 34.5% of Q3 revenue. SpaceX backlog $63.0B.",
         },
         Row {
             company: "Nebius (NBIS)",
@@ -574,7 +575,7 @@ fn main() {
             cost_gw: "— (n/d)",
             links: &[("S-1 ↗", ANT_S1), ("424B4 ↗", ANT_424)],
             sites: "Fluidstack: Abernathy, TX (~168 MW) · Lake Mariner, NY (~360 MW). Partners: AWS Trainium2 (~500k→1M), Google TPU v7 (≤1M), Azure (Nvidia), xAI Colossus I+II",
-            notes: "Public since Nov 2026 IPO (Nasdaq: ANT, $83/sh; ~$105B net incl. Google/Nvidia/AMD placement). 424B4: $900.9B committed spend, mostly compute. 9M-26 OCF +$6.6B. Amazon 10-Q: AWS >$100B/10 yrs. Leases xAI at $1.25B/mo (SpaceX S-1).",
+            notes: "Public since Nov 2026 IPO (Nasdaq: ANT, $83/sh; ~$105B net incl. Google/Nvidia/AMD placement). 424B4: $900.9B committed spend, mostly compute. 9M-26 OCF +$6.6B. Amazon 10-Q: AWS >$100B/10 yrs. SpaceXAI compute: up to $120.5B, ~$3.1B/mo from Dec-26.",
         },
     ];
 
@@ -888,7 +889,7 @@ fn main() {
         ),
         (
             "Anthropic (ANT) — public since Nov 2026; mostly leased compute",
-            "Owned: $2.22B servers & network equip. gross (424B4, Sep-26) + $1.76B finance-lease ROU. Leased: AWS Trainium2 (>1M, \"Project Rainier\"), Google TPU v7 (\u{2264}1M), Azure (Nvidia), xAI Colossus I+II (~325k GPUs, $1.25B/mo)",
+            "Owned: $2.22B servers & network equip. gross (424B4, Sep-26) + $1.76B finance-lease ROU. Leased: AWS Trainium2 (>1M, \"Project Rainier\"), Google TPU v7 (\u{2264}1M), Azure (Nvidia), xAI/SpaceXAI (up to $120.5B, ~$3.1B/mo from Dec-26)",
             "Owns no buildings: $0.88B construction-in-progress + $0.07B leasehold improvements; data centers leased / colocated (Fluidstack: Abernathy, TX + Lake Mariner, NY).",
             "SEC-filed for the owned slice (424B4): ~70% compute of $3.19B gross PP&E \u{2014} but tiny next to $451.2B of leases not yet commenced (opex, not capex).",
         ),
@@ -910,7 +911,7 @@ fn main() {
     let mut pf = priv_bottom + 16.0;
     pf = pdf.paragraph(MARGIN_X, pf, "Industry rule of thumb for an all-in AI training cluster: GPUs/servers \u{2248} 60\u{2013}80% of capex, the physical facility (shell, power, cooling, land) \u{2248} 20\u{2013}40% (Epoch AI; SemiAnalysis). xAI's reported chip-only figure and OpenAI's separately-financed ~$15B for 1.2 GW of plant are both consistent with this.", 7.5, gray.clone(), pfw) + 3.0;
     pf = pdf.paragraph(MARGIN_X, pf, "This contrasts with the public companies' audited PP&E split on page 3: there the \"compute\" and real-estate buckets are reported line items; here both sides are estimates for xAI and OpenAI; Anthropic's owned split is now SEC-filed, but its spend is mostly multi-year compute leases (opex) rather than owned capital.", 7.5, gray.clone(), pfw) + 3.0;
-    pf = pdf.paragraph(MARGIN_X, pf, "The exception: xAI's compute is sold through SpaceX, public since June 2026. SpaceX's IPO Free Writing Prospectus (Rule 433, File 333-296070, filed 5 Jun 2026) discloses a Cloud Service Agreement with Google \u{2014} $920M/mo for ~110k Nvidia GPUs + CPUs/memory, Oct 2026\u{2013}Jun 2029 (~$11B/yr, ~$30B over the term), ramping at a reduced fee through Sep 2026. It came on top of the Anthropic lease ($1.25B/mo through May 2029 for ~325k GPUs across Colossus I+II), already disclosed in the S-1 of 20 May 2026. SpaceX's Q3-2026 10-Q now books it: SI \"infrastructure\" revenue $7.0B in Q3 (9M: $9.7B), one SI customer = 34.5% of Q3 revenue, SI capex $40.0B in 9M-26, and servers & networking gross PP&E $43.2B (page 3).", 7.5, gray.clone(), pfw) + 3.0;
+    pf = pdf.paragraph(MARGIN_X, pf, "The exception: xAI's compute is sold through SpaceX, public since June 2026. SpaceX's IPO Free Writing Prospectus (Rule 433, File 333-296070, filed 5 Jun 2026) discloses a Cloud Service Agreement with Google \u{2014} $920M/mo for ~110k Nvidia GPUs + CPUs/memory, Oct 2026\u{2013}Jun 2029 (~$11B/yr, ~$30B over the term), ramping at a reduced fee through Sep 2026. It came on top of the Anthropic lease ($1.25B/mo through May 2029 for ~325k GPUs across Colossus I+II per the S-1 of 20 May 2026), which Anthropic's 424B4 shows was amended between May and Oct 2026 to up to $120.5B into 2029 — ~$3.1B/mo once all capacity is delivered, expected Dec 2026. SpaceX's Q3-2026 10-Q now books it: SI \"infrastructure\" revenue $7.0B in Q3 (9M: $9.7B), one SI customer = 34.5% of Q3 revenue, SI capex $40.0B in 9M-26, and servers & networking gross PP&E $43.2B (page 3).", 7.5, gray.clone(), pfw) + 3.0;
     pf = pdf.paragraph(MARGIN_X, pf, "A second FWP (8 Jun 2026) attaches SpaceX's BaFin-approved EU retail prospectus, which also quantifies the hardware: Colossus I+II \u{2248}1.0 GW of compute power collectively; Colossus 1's first cluster ~100k H100 (~130 MW) online in 122 days, Colossus 2's first cluster ~110k GB200 (~210 MW) in 91 days, with \u{2265}220k GB300 and >400 MW more in the next phase (the \u{2248}1.0 GW figure itself first appeared in the S-1 of 20 May 2026). SpaceX's 10-Qs now report it as a KPI: \"nameplate compute\" (installed GPUs \u{00d7} all-in power) of 1.7 GW at 30 Sep 2026, up from 1.4 GW at 30 Jun and 0.6 GW a year earlier (see page 5).", 7.5, gray.clone(), pfw) + 3.0;
     pdf.paragraph(MARGIN_X, pf, "Links to each operator's primary source are in the Capex column on page 1; Amazon's Q3 10-Q also discloses the AWS expansions with OpenAI (+$100B over 8 yrs) and Anthropic (>$100B over 10 yrs).", 7.5, gray.clone(), pfw);
 

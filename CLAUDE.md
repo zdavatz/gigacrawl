@@ -71,6 +71,13 @@ LinkedIn renders it as a swipeable, downloadable carousel, but its in-feed
 viewer rasterizes pages so the 10-K hyperlinks are clickable only after
 download. X accepts no PDFs.
 
+**ywesee.com** — the PDF is also published on the ywesee.com homepage
+(PmWiki on `zdavatz@135.181.85.176:/var/www/ywesee.com`, repo
+`zdavatz/ywesee.com`): `scp` it to `doc/uploads/Main/gigacrawl_KI-Rechenzentren_SEC_<D.M.YYYY>.pdf`,
+then add a German news item at the top of `doc/wiki.d/Main.Home` following that
+repo's CLAUDE.md (byte-precise ISO-8859-1 edit, bump `rev`/`time`, prepend a
+revision). Commit and push in that repo too.
+
 There is no test suite. Verify changes by rendering and inspecting the output
 (e.g. `feh png/datacenter_capacity.png`, or rasterize the PDF with
 `pdftoppm -png -r 150 pdf/datacenter_sources.pdf /tmp/out` and view).
@@ -117,7 +124,7 @@ and `datacenter_pdf`, so a content change must be applied in both files. The
   lease) were already in the S-1 of 20 May 2026 — do not call the FWPs "first". The xAI
   page-1 row carries a second `FWP ↗` link (like Alphabet's second FWP link), its
   operational cell cites the prospectus ~1.0 GW, and its Key Notes name both the
-  Google and Anthropic ($1.25B/mo) compute leases. Page 5: **off-grid vs on-grid CAPACITY** — an
+  Google and Anthropic compute leases (Anthropic's: $1.25B/mo in the SpaceX S-1, amended to up to $120.5B / ~$3.1B/mo from Dec 2026 per Anthropic's 424B4 — use the 424B4 figure). Page 5: **off-grid vs on-grid CAPACITY** — an
   `og: [(operator, off_grid_text, on_grid_text, on_grid_is_sec); 10]` table with
   an amber off-grid/behind-the-meter capacity column (press/permit/satellite,
   NOT in SEC) and an on-grid column shown **green only when the figure is

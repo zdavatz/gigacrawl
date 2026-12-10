@@ -654,7 +654,7 @@ fn main() {
                 SITE_FG,
             ),
             Cell::new(
-                "Now SEC-reported: xAI is SpaceX's \"SI\" segment (IPO Jun 2026). Q3 SI infra revenue $7.0B — Anthropic $1.25B/mo (S-1) + Google $920M/mo (FWP) compute leases; one SI customer = 34.5% of Q3 revenue. SpaceX backlog $63.0B.",
+                "Now SEC-reported: xAI is SpaceX's \"SI\" segment (IPO Jun 2026). Q3 SI infra revenue $7.0B — Anthropic up to $120.5B, ~$3.1B/mo from Dec-26 (ANT 424B4) + Google $920M/mo (FWP) compute leases; one SI customer = 34.5% of Q3 revenue. SpaceX backlog $63.0B.",
                 Style::Regular,
                 NOTE_FG,
             ),
@@ -729,7 +729,7 @@ fn main() {
                 SITE_FG,
             ),
             Cell::new(
-                "Public since Nov 2026 IPO (Nasdaq: ANT, $83/sh; ~$105B net incl. Google/Nvidia/AMD placement). 424B4: $900.9B committed spend, mostly compute. 9M-26 OCF +$6.6B. Amazon 10-Q: AWS >$100B/10 yrs. Leases xAI at $1.25B/mo (SpaceX S-1).",
+                "Public since Nov 2026 IPO (Nasdaq: ANT, $83/sh; ~$105B net incl. Google/Nvidia/AMD placement). 424B4: $900.9B committed spend, mostly compute. 9M-26 OCF +$6.6B. Amazon 10-Q: AWS >$100B/10 yrs. SpaceXAI compute: up to $120.5B, ~$3.1B/mo from Dec-26.",
                 Style::Regular,
                 NOTE_FG,
             ),

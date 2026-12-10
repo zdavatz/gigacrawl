@@ -215,6 +215,21 @@ if the system one is older, drop a
 [protoc release binary](https://github.com/protocolbuffers/protobuf/releases)
 into `~/.local/protoc` and build with `PROTOC=~/.local/protoc/bin/protoc`.
 
+### Publish the PDF on ywesee.com
+
+The PDF is also published on the ywesee.com homepage (a PmWiki site; repo
+[zdavatz/ywesee.com](https://github.com/zdavatz/ywesee.com)). Copy it into the
+wiki's uploads, then add a news item to `Main.Home` as described in that repo's
+CLAUDE.md (ISO-8859-1, newest item on top):
+
+```sh
+scp pdf/datacenter_sources.pdf \
+  zdavatz@135.181.85.176:/var/www/ywesee.com/doc/uploads/Main/gigacrawl_KI-Rechenzentren_SEC_<D.M.YYYY>.pdf
+```
+
+The 10.12.2026 item links
+<https://ywesee.com/uploads/Main/gigacrawl_KI-Rechenzentren_SEC_10.12.2026.pdf>.
+
 ### Post a single PNG to X
 
 `--post-png <path> <caption>` posts one PNG as a plain standalone tweet —
@@ -271,6 +286,11 @@ Notes on X posting:
   FWPs); Alphabet's equity raise is $84.75B (upsized from $80B; $61.9B received
   by 30 Sep 2026); Meta's new Class C is a non-voting stock dividend (no stated
   funding purpose); Oracle's construction-in-progress quote; Nebius PP&E +248%.
+  Anthropic's own 424B4 (Nov 2026) supersedes the S-1 lease figure: the
+  SpaceXAI arrangements were amended May–Oct 2026 to up to $120.5B into 2029
+  (~$3.1B/mo once fully delivered, expected Dec 2026). Its $451.2B of leases
+  not yet commenced (Dec-25: $50.2B) is the right figure; the $156.2B in its
+  VIE note is only the VIE-related exposure.
 
 ## License
 
