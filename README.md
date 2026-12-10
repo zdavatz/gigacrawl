@@ -30,8 +30,8 @@ plus the latest filings (Q3-2026 10-Qs; Microsoft's and Oracle's FY2026 10-Ks).
   the exception for xAI being its compute, sold via SpaceX, whose IPO Free Writing
   Prospectuses disclose a Google compute deal at **$920M/mo for ~110k GPUs**,
   Oct 2026–Jun 2029 (FWP, 5 Jun 2026), and — via the BaFin-approved EU retail
-  prospectus (FWP, 8 Jun 2026) — **Colossus I+II ≈1.0 GW of compute power**, the
-  first GW capacity figure for xAI in an SEC-filed document);
+  prospectus (FWP, 8 Jun 2026) — **Colossus I+II ≈1.0 GW of compute power**, a
+  figure first filed in SpaceX's S-1 of 20 May 2026);
   (5) an **off-grid vs on-grid** page showing what each SEC filing actually
   discloses about how the data centers are powered — the finding being that
   **no filer** states grid vs. self-generation at the campus level (capacity
@@ -262,6 +262,15 @@ Notes on X posting:
   figures and not installed capacity; ranges are wide. Taiwan is not captured
   (chips made and used there never cross a border).
 - SEC figures are as of Dec 2026; press GW estimates date from mid-2026.
+- **Verified against EDGAR (10 Dec 2026):** 109 SEC figures were re-checked
+  against the filings. Corrected: "leases not yet commenced" now compares
+  matching dates (Dec-25 → Sep-26; the total roughly *doubled*, not tripled —
+  Microsoft's and Oracle's baselines had been mid-2025 values); the Anthropic
+  $1.25B/mo SpaceX lease covers Colossus I+II (~325k GPUs) and, like xAI's
+  ≈1.0 GW, was first disclosed in SpaceX's S-1 of 20 May 2026 (not the June
+  FWPs); Alphabet's equity raise is $84.75B (upsized from $80B; $61.9B received
+  by 30 Sep 2026); Meta's new Class C is a non-voting stock dividend (no stated
+  funding purpose); Oracle's construction-in-progress quote; Nebius PP&E +248%.
 
 ## License
 

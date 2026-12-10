@@ -113,7 +113,8 @@ and `datacenter_pdf`, so a content change must be applied in both files. The
   (`SPACEX_EU_FWP`, 8 Jun 2026, attaching the BaFin-approved EU retail prospectus)
   discloses **Colossus I+II ≈1.0 GW of compute power** (C1 first cluster ~100k
   H100/~130 MW in 122 days; C2 ~110k GB200/~210 MW in 91 days; ≥220k GB300/
-  >400 MW next) — the first GW figure for xAI in an SEC-filed document. The xAI
+  >400 MW next). The ≈1.0 GW figure (and the Anthropic $1.25B/mo Colossus I+II
+  lease) were already in the S-1 of 20 May 2026 — do not call the FWPs "first". The xAI
   page-1 row carries a second `FWP ↗` link (like Alphabet's second FWP link), its
   operational cell cites the prospectus ~1.0 GW, and its Key Notes name both the
   Google and Anthropic ($1.25B/mo) compute leases. Page 5: **off-grid vs on-grid CAPACITY** — an
@@ -240,7 +241,12 @@ and `datacenter_pdf`, so a content change must be applied in both files. The
 - **Row order** in both binaries is by estimated operational GW, descending.
 - **Links are deduplicated**: exactly one source URL per row (in the Capex
   column). Public companies → their 10-K; private → a press source. Alphabet
-  carries a second, *distinct* document link (the FWP for its $80B equity raise).
+  carries a second, *distinct* document link (the FWP for its $84.75B equity raise,
+  upsized from $80B; $61.9B actually received by 30 Sep 2026).
+- **Point-in-time comparisons must use matching dates.** "Leases not yet
+  commenced" baselines are Dec-25 (Oracle Nov-25), not the FY2025 10-K values for
+  Microsoft (Jun-25) and Oracle (May-25); like-for-like the total roughly
+  doubled in nine months, it did not triple.
 - **PDF coordinates** are points from the bottom-left; helpers convert from a
   top-down baseline (`by = PAGE_H - top`).
 - **Text wrapping in the PDF** uses `WRAP_FUDGE` (~1.14) because poppler renders

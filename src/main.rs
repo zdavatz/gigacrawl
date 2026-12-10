@@ -183,7 +183,7 @@ fn main() {
             }
         }
         let path = std::path::Path::new(sec_png);
-        let li_caption = "How much are the AI hyperscalers actually spending? Straight from the SEC filings (updated Dec 2026):\n\nLatest capex — Amazon $175.7B (9M-26; 2026 guide ~$220B), Alphabet $132.0B (9M-26), Microsoft $116.0B (FY26), Meta $83.1B (9M-26; guide $135–145B), Oracle $55.7B (FY26), SpaceX/xAI $48.1B (9M-26).\nSigned data-center leases not yet commenced roughly tripled in nine months: Microsoft $364.6B, Meta $355.7B, Oracle $288B, Amazon $164.9B, Alphabet $130.5B.\n\nEvery figure links to the underlying 10-K / 10-Q on sec.gov. Full clickable PDF:\ngithub.com/zdavatz/gigacrawl/blob/main/pdf/datacenter_sources.pdf\n#AI #DataCenters #CapEx #SEC #CloudInfrastructure";
+        let li_caption = "How much are the AI hyperscalers actually spending? Straight from the SEC filings (updated Dec 2026):\n\nLatest capex — Amazon $175.7B (9M-26; 2026 guide ~$220B), Alphabet $132.0B (9M-26), Microsoft $116.0B (FY26), Meta $83.1B (9M-26; guide $135–145B), Oracle $55.7B (FY26), SpaceX/xAI $48.1B (9M-26).\nSigned data-center leases not yet commenced roughly doubled in nine months, to $1.3T: Microsoft $364.6B, Meta $355.7B, Oracle $288B, Amazon $164.9B, Alphabet $130.5B.\n\nEvery figure links to the underlying 10-K / 10-Q on sec.gov. Full clickable PDF:\ngithub.com/zdavatz/gigacrawl/blob/main/pdf/datacenter_sources.pdf\n#AI #DataCenters #CapEx #SEC #CloudInfrastructure";
         let tw_caption = "AI data-center capex, latest SEC filings: Amazon $175.7B (9M-26) · Alphabet $132.0B · Microsoft $116.0B (FY26) · Meta $83.1B · Oracle $55.7B (FY26) · SpaceX/xAI $48.1B. Uncommenced DC leases ~3× in 9 months. Each figure links to its filing.\ngithub.com/zdavatz/gigacrawl/blob/main/pdf/datacenter_sources.pdf\n#AI #SEC #CapEx";
         let title = "AI Data-Center Capex — Latest SEC Financials (Dec 2026)";
         match linkedin::publish_image(path, li_caption, title) {
@@ -566,7 +566,7 @@ fn main() {
                 SITE_FG,
             ),
             Cell::new(
-                "Q3 10-Q: Cloud backlog $560.8B; Cloud revenue +103%. 2026 technical-infrastructure spend to \"significantly increase\" vs 2025. $80B equity raise (Jun 2026).",
+                "Q3 10-Q: Cloud backlog $560.8B; Cloud revenue +103%. 2026 technical-infrastructure spend to \"significantly increase\" vs 2025. $84.75B equity raise (Jun 2026; $61.9B received by Sep-26).",
                 Style::Regular,
                 NOTE_FG,
             ),
@@ -654,7 +654,7 @@ fn main() {
                 SITE_FG,
             ),
             Cell::new(
-                "Now SEC-reported: xAI is SpaceX's \"SI\" segment (IPO Jun 2026). Q3 SI infra revenue $7.0B — Anthropic $1.25B/mo + Google $920M/mo compute leases (FWP); one SI customer = 34.5% of Q3 revenue. SpaceX backlog $63.0B.",
+                "Now SEC-reported: xAI is SpaceX's \"SI\" segment (IPO Jun 2026). Q3 SI infra revenue $7.0B — Anthropic $1.25B/mo (S-1) + Google $920M/mo (FWP) compute leases; one SI customer = 34.5% of Q3 revenue. SpaceX backlog $63.0B.",
                 Style::Regular,
                 NOTE_FG,
             ),
@@ -724,12 +724,12 @@ fn main() {
             Cell::new("$0.13B FY25\n$0.93B 9M-26", Style::Bold, CAPEX_FG),
             Cell::new("— (n/d)", Style::Regular, NOTE_FG),
             Cell::new(
-                "Own (Fluidstack): Abernathy, TX (~168 MW) · Lake Mariner, NY (~360 MW). Partners: AWS Trainium2 (~500k→1M), Google TPU v7 (≤1M), Azure (Nvidia), xAI Colossus 1",
+                "Own (Fluidstack): Abernathy, TX (~168 MW) · Lake Mariner, NY (~360 MW). Partners: AWS Trainium2 (~500k→1M), Google TPU v7 (≤1M), Azure (Nvidia), xAI Colossus I+II",
                 Style::Regular,
                 SITE_FG,
             ),
             Cell::new(
-                "Public since Nov 2026 IPO (Nasdaq: ANT, $83/sh; ~$105B net incl. Google/Nvidia/AMD placement). 424B4: $900.9B committed spend, mostly compute. 9M-26 OCF +$6.6B. Amazon 10-Q: AWS >$100B/10 yrs. Leases xAI at $1.25B/mo (SpaceX FWP).",
+                "Public since Nov 2026 IPO (Nasdaq: ANT, $83/sh; ~$105B net incl. Google/Nvidia/AMD placement). 424B4: $900.9B committed spend, mostly compute. 9M-26 OCF +$6.6B. Amazon 10-Q: AWS >$100B/10 yrs. Leases xAI at $1.25B/mo (SpaceX S-1).",
                 Style::Regular,
                 NOTE_FG,
             ),
